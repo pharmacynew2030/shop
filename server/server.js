@@ -6,6 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { priceCart, productOffer, H } = require('./pricing');
 const pay = require('./payments');
 const seedData = require('./seed');
+const sync = require('./supabase-sync');
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -29,6 +30,7 @@ function loadDb() {
   return defaultDb();
 }
 
+sync.restore();
 let db = loadDb();
 
 let saveTimer = null;
@@ -37,12 +39,14 @@ function save() {
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB save error', e); }
+  sync.backup();
   }, 100);
 }
 
 function flush() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB flush error', e); }
+     sync.backup();
 }
 
 process.on('SIGTERM', () => { flush(); process.exit(0); });
