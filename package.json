@@ -1,0 +1,8 @@
+{
+  "name": "store",
+  "version": "1.0.0",
+  "description": "Bilingual (Arabic / English) online store for Android and iPhone with offers, coupons and SAR payments (cash, Visa, mada)",
+  "private": true,
+  "scripts": { "start": "node server/server.js", "test": "node server/test-pricing.js && node server/test-api.js" },
+  "engines": { "node": ">=18" }
+}
