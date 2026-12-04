@@ -6,34 +6,45 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { priceCart, productOffer, H } = require('./pricing');
 const pay = require('./payments');
 const seedData = require('./seed');
-const PORT = +process.env.PORT || 8080, DATA = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), PUB = path.join(__dirname, '..', 'public');
-fs.mkdirSync(DATA, { recursive: true });
-const DBF = path.join(DATA, 'db.json');
-let db;
-try { db = JSON.parse(fs.readFileSync(DBF, 'utf8')); } catch (e) { db = null; }
-if (!db) {
-  db = Object.assign({
-    settings: { storeName: { en: 'My Pharmacy', ar: 'صيدليتي' }, shippingFee: 15, freeShippingOver: 200, vatRate: 0.15, pricesIncludeVat: true,
-      payCash: true, payVisa: true, payMada: true, secret: crypto.randomBytes(32).toString('hex'), adminHash: '', orderCounter: 1000, seedVersion: seedData.SEED_VERSION }
-  }, seedData());
+const PORT = process.env.PORT || 3000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+function defaultDb() {
+  return { products: [], orders: [], admins: [], settings: { adminPasswordHash: null, adminPasswordSalt: null }, meta: { seedVersion: 0 } };
 }
-db.settings = Object.assign({ payCash: true, payVisa: true, payMada: true, orderCounter: 1000, appName: '', iconVer: 0, paymentProvider: '', moyasarKey: '', bank: { holder: '', bankName: '', iban: '', swift: '', notes: '' } }, db.settings);
-if (!Array.isArray(db.labels)) db.labels = [];
-/* older installs: the original demo catalog is replaced by the pharmacy catalog (settings, password and real orders are kept) */
-if ((db.settings.seedVersion || 1) < seedData.SEED_VERSION) {
-  const old = new Set((db.products || []).map(p => p.id));
-  if (!db.products || !db.products.length || old.has('p-ajwa')) {
-    const c = seedData.catalog(); db.categories = c.categories; db.labels = c.labels; db.products = c.products; db.promotions = c.promotions; db.coupons = c.coupons;
-    db.orders = (db.orders || []).filter(o => !o.items.every(i => old.has(i.id)));
-    if (!db.orders.length) db.settings.orderCounter = 1000;
-  }
-  if (!db.labels.length) db.labels = seedData.catalog().labels;
-  db.settings.seedVersion = seedData.SEED_VERSION; setTimeout(flush, 0);
+
+function loadDb() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      const base = defaultDb();
+      return { ...base, ...parsed, settings: { ...base.settings, ...(parsed.settings || {}) }, meta: { ...base.meta, ...(parsed.meta || {}) } };
+    }
+  } catch (e) { console.error('DB load error', e); }
+  return defaultDb();
 }
-let saveT = null;
-function save() { clearTimeout(saveT); saveT = setTimeout(flush, 300); }
-function flush() { try { const t = DBF + '.tmp'; fs.writeFileSync(t, JSON.stringify(db)); fs.renameSync(t, DBF); } catch (e) { console.error('save failed', e.message); } }
-process.on('SIGINT', () => { flush(); process.exit(0); }); process.on('SIGTERM', () => { flush(); process.exit(0); });
+
+let db = loadDb();
+
+let saveTimer = null;
+function save() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB save error', e); }
+  }, 100);
+}
+
+function flush() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB flush error', e); }
+}
+
+process.on('SIGTERM', () => { flush(); process.exit(0); });
+process.on('SIGINT', () => { flush(); process.exit(0); });
 /* ---- admin password ---- */
 const hashPw = (pw, salt) => { salt = salt || crypto.randomBytes(12).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex'); };
 function checkPw(pw) { const [salt, h] = String(db.settings.adminHash || ':').split(':'); if (!salt || !h) return false; const a = Buffer.from(hashPw(pw, salt).split(':')[1], 'hex'), b = Buffer.from(h, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); }
