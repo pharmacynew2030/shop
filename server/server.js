@@ -16,7 +16,7 @@ const PUB = path.join(__dirname, '..', 'public');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
 function defaultDb() {
-  return { products: [], orders: [], admins: [], settings: { adminPasswordHash: null, adminPasswordSalt: null }, meta: { seedVersion: 0 } };
+return { products: [], orders: [], admins: [], settings: { adminPasswordHash: null, adminPasswordSalt: null, adminHash: null, secret: null }, meta: { seedVersion: 0 } };
 }
 
 function loadDb() {
@@ -54,6 +54,7 @@ process.on('SIGINT', () => { flush(); process.exit(0); });
 /* ---- admin password ---- */
 const hashPw = (pw, salt) => { salt = salt || crypto.randomBytes(12).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex'); };
 function checkPw(pw) { const [salt, h] = String(db.settings.adminHash || ':').split(':'); if (!salt || !h) return false; const a = Buffer.from(hashPw(pw, salt).split(':')[1], 'hex'), b = Buffer.from(h, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); }
+if (!db.settings.secret) { db.settings.secret = crypto.randomBytes(32).toString('hex'); save(); }
 if (process.env.ADMIN_PASSWORD) { db.settings.adminHash = hashPw(process.env.ADMIN_PASSWORD); save(); }
 else if (!db.settings.adminHash) { const pw = "Admin1234"; db.settings.adminHash = hashPw(pw); save(); console.log('\n  Admin password (shown once): ' + pw + '\n  Open /admin to manage products, offers, coupons and orders.\n'); }
 const sign = s => crypto.createHmac('sha256', db.settings.secret).update(s).digest('base64url');
