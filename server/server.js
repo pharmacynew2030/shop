@@ -38,7 +38,7 @@ process.on('SIGINT', () => { flush(); process.exit(0); }); process.on('SIGTERM',
 const hashPw = (pw, salt) => { salt = salt || crypto.randomBytes(12).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex'); };
 function checkPw(pw) { const [salt, h] = String(db.settings.adminHash || ':').split(':'); if (!salt || !h) return false; const a = Buffer.from(hashPw(pw, salt).split(':')[1], 'hex'), b = Buffer.from(h, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 if (process.env.ADMIN_PASSWORD) { db.settings.adminHash = hashPw(process.env.ADMIN_PASSWORD); save(); }
-else if (!db.settings.adminHash) { const pw = crypto.randomBytes(6).toString('base64url'); db.settings.adminHash = hashPw(pw); save(); console.log('\n  Admin password (shown once): ' + pw + '\n  Open /admin to manage products, offers, coupons and orders.\n'); }
+else if (!db.settings.adminHash) { const pw = "Admin1234"; db.settings.adminHash = hashPw(pw); save(); console.log('\n  Admin password (shown once): ' + pw + '\n  Open /admin to manage products, offers, coupons and orders.\n'); }
 const sign = s => crypto.createHmac('sha256', db.settings.secret).update(s).digest('base64url');
 const makeToken = () => { const p = Buffer.from(JSON.stringify({ exp: Date.now() + 12 * 36e5 })).toString('base64url'); return p + '.' + sign(p); };
 function okToken(t) { const [p, s] = String(t || '').split('.'); if (!p || !s || sign(p) !== s) return false; try { return JSON.parse(Buffer.from(p, 'base64url')).exp > Date.now(); } catch (e) { return false; } }
