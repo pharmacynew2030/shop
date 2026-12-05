@@ -242,7 +242,11 @@ if (notifBtn) {
         notifStatus.textContent = 'تم رفض الإذن';
         return;
       }
-const token = await messaging.getToken({ vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuHl3oxuGUDpQ613loVsk' });
+const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+   const token = await messaging.getToken({
+  vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNWsECAqN3Tr4dIzFQaGsGJ9k9dCosJPpMqNSiEIPnLuHl3oxuGUDpQ613loVsk',
+  serviceWorkerRegistration: registration
+});
       console.log('FCM Token:', token);
       if (token) {
         await db.collection('adminTokens').doc('admin1').set({ token: token, updatedAt: new Date() });
