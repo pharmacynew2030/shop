@@ -30,7 +30,26 @@ table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;o
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="admin.js"></script>
-
+<script>
+async function registerThisPhone() {
+  try {
+    if (!('Notification' in window)) return;
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') return;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuHl3oxuGUDpQ613loVsk' });
+    if (token) {
+      await firebase.firestore().collection("adminTokens").doc(token).set({
+        token: token,
+        createdAt: new Date(),
+        device: navigator.userAgent
+      });
+      console.log("Phone registered");
+    }
+  } catch(e) { console.log(e); }
+}
+registerThisPhone();
+</script>
 </body>
 </html>
 <script src="testbtn.js"></script>
