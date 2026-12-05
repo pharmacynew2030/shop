@@ -118,7 +118,7 @@ function adminNameOf() { const n = appNameOf(); return /[\u0600-\u06FF]/.test(n)
 function inject(html) { return html.replace(/__ADMINNAME__/g, escH(adminNameOf())).replace(/__NAME__/g, escH(nameOf())).replace(/__APPNAME__/g, escH(appNameOf())).replace(/__ICONVER__/g, String(db.settings.iconVer || 0)); }
 /* ---- static files ---- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://*.googleapis.com https://*.gstatic.com https://*.firebaseapp.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com wss://*.firebaseio.com https://www.gstatic.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self';";
 function serveStatic(req, res, p) {
   const hdr = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
   if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' }, hdr)); return res.end(JSON.stringify(manifest(p === '/admin.webmanifest'))); }
