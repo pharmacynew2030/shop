@@ -20,24 +20,13 @@ table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;o
 </style>
 </head>
 <body>
-<button onclick="alert('test')" style="background:#25D366;color:white;border:none;padding:15px;font-weight:bold;width:100%;font-size:18px;">جرب تدوس هنا</button>
+<button id="notifBtn" style="background:#25D366;color:white;border:none;padding:15px;font-weight:bold;width:100%;font-size:18px;">تفعيل إشعارات المتصفح</button>
   <p id="notifStatus" style="text-align:center;font-size:13px;color:#666;"></p>
 <div id="app"></div>
 <div id="toast" role="status"></div>
 <script src="qrlib.js"></script>
 <script src="admin.js"></script>
-  <script>
-async function askNotif(){
-  let status = document.getElementById('notifStatus');
-  try {
-    let perm = await Notification.requestPermission();
-    if (perm !== 'granted') { status.textContent = 'لازم تدوس السماح من المتصفح'; return; }
-    status.textContent = 'تم تفعيل الإشعارات ✅';
-    alert('تم تفعيل الإشعارات ✅');
-  } catch(e) { status.textContent = 'في مشكلة: ' + e.message; }
-}
-</script>
- </body>
+
+</body>
 </html>
-<button id="redBtn" style="position:fixed;top:0;left:0;z-index:999999999;width:100%;padding:20px;background:red;color:white;font-size:22px;">دوس هنا - فوق الكل</button>
 <script src="testbtn.js"></script>
