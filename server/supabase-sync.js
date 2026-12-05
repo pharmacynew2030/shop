@@ -5,19 +5,9 @@ const { execSync } = require('child_process');
 const BUCKET = 'db-backup';
 const FILE = 'db.json';
 
-// نلاقي مكان db.json الحقيقي لوحده
-function findDbPath() {
-  const candidates = [
-    path.join(__dirname, '..', 'data', 'db.json'),
-    path.join(__dirname, 'db.json'),
-    path.join(__dirname, '..', 'db.json'),
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return candidates[0];
-}
-const DB_PATH = findDbPath();
+// نفس مكان server.js بالظبط
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_PATH = path.join(DATA_DIR, 'db.json');
 
 function getConfig() {
   const url = process.env.SUPABASE_URL;
@@ -30,7 +20,8 @@ function restore() {
   try {
     const cfg = getConfig();
     if (!cfg) return;
-    if (fs.existsSync(DB_PATH) && fs.statSync(DB_PATH).size > 10) return;
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    // دايماً ننزل من Supabase، حتى لو فيه ملف قديم
     const fullUrl = `${cfg.url}/storage/v1/object/${BUCKET}/${FILE}`;
     execSync(`curl -s -f -H "apikey: ${cfg.key}" -H "Authorization: Bearer ${cfg.key}" "${fullUrl}" -o "${DB_PATH}"`, { timeout: 10000 });
     console.log('✅ Restored db.json from Supabase');
