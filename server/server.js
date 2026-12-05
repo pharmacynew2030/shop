@@ -33,7 +33,7 @@ function loadDb() {
 sync.restore();
 let db = loadDb();
 
-if (!db.products.length && !db.categories.length) {
+if (!(db.products || []).length && !(db.categories || []).length) {
   const c = seedData.catalog();
   db.categories = c.categories;
   db.labels = c.labels;
