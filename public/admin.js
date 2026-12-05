@@ -244,8 +244,8 @@ if (notifBtn) {
       }
 const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
    const token = await messaging.getToken({
-  vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNWsECAqN3Tr4dIzFQaGsGJ9k9dCosJPpMqNSiEIPnLuHl3oxuGUDpQ613loVsk',
-  serviceWorkerRegistration: registration
+vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuHl3oxuGUDpQ613loVsk',
+     serviceWorkerRegistration: registration
 });
       console.log('FCM Token:', token);
       if (token) {
