@@ -216,3 +216,29 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && e
 draw();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(function () {});
 })();
+// ===== Notifications =====
+const notifBtn = document.getElementById('notifBtn');
+const notifStatus = document.getElementById('notifStatus');
+
+if (notifBtn) {
+  notifBtn.addEventListener('click', async () => {
+    try {
+      const messaging = firebase.messaging();
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        notifStatus.textContent = 'تم رفض الإذن';
+        return;
+      }
+const token = await messaging.getToken({ vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuHl3oxuGUDpQ613loVsk' });
+      console.log('FCM Token:', token);
+      if (token) {
+        await db.collection('adminTokens').doc('admin1').set({ token: token, updatedAt: new Date() });
+        notifStatus.textContent = 'تم تفعيل الإشعارات بنجاح ✅';
+        notifStatus.style.color = 'green';
+      }
+    } catch (e) {
+      console.error(e);
+      notifStatus.textContent = 'حصل خطأ: ' + e.message;
+    }
+  });
+}
