@@ -10,17 +10,20 @@ function catalog() {
     ({ id, cat, icon, price, stock, sku: id.replace('p-', '').toUpperCase(), brand: T(brandEn, brandAr), name: T(nameEn, nameAr), desc: T(descEn, descAr), labels: labels || [], details: details || [], active: true, image: '', createdAt: Date.now() });
   return {
     categories: [
-      { id: 'meds', name: T('Medicines (OTC)', 'أدوية بدون وصفة'), icon: '💊', sort: 1 },
-      { id: 'vitamins', name: T('Vitamins & Supplements', 'فيتامينات ومكملات'), icon: '🍊', sort: 2 },
-      { id: 'skin', name: T('Skin Care', 'العناية بالبشرة'), icon: '🧴', sort: 3 },
-      { id: 'hair', name: T('Hair Care', 'العناية بالشعر'), icon: '💇', sort: 4 },
-      { id: 'makeup', name: T('Makeup', 'المكياج'), icon: '💄', sort: 5 },
-      { id: 'fragrance', name: T('Fragrance', 'العطور'), icon: '🌸', sort: 6 },
-      { id: 'baby', name: T('Baby Care', 'العناية بالطفل'), icon: '👶', sort: 7 },
-      { id: 'oral', name: T('Oral Care', 'العناية بالفم'), icon: '🪥', sort: 8 },
-      { id: 'firstaid', name: T('First Aid', 'الإسعافات الأولية'), icon: '🩹', sort: 9 },
-      { id: 'devices', name: T('Medical Devices', 'أجهزة طبية'), icon: '🩺', sort: 10 },
-      { id: 'hygiene', name: T('Personal Hygiene', 'النظافة الشخصية'), icon: '🧼', sort: 11 }
+   { id: 'pills', name: T('Pills', 'حبوب'), icon: '💊', sort: 1 },
+{ id: 'syrup', name: T('Syrup', 'شراب'), icon: '🥤', sort: 2 },
+{ id: 'cream', name: T('Cream', 'كريم'), icon: '🧴', sort: 3 },
+      { id: 'meds', name: T('Medicines (OTC)', 'أدوية بدون وصفة'), icon: '💊', sort: 4 },
+      { id: 'vitamins', name: T('Vitamins & Supplements', 'فيتامينات ومكملات'), icon: '🍊', sort: 5 },
+      { id: 'skin', name: T('Skin Care', 'العناية بالبشرة'), icon: '🧴', sort: 6 },
+      { id: 'hair', name: T('Hair Care', 'العناية بالشعر'), icon: '💇', sort: 7 },
+      { id: 'makeup', name: T('Makeup', 'المكياج'), icon: '💄', sort: 8 },
+      { id: 'fragrance', name: T('Fragrance', 'العطور'), icon: '🌸', sort: 9 },
+      { id: 'baby', name: T('Baby Care', 'العناية بالطفل'), icon: '👶', sort: 10 },
+      { id: 'oral', name: T('Oral Care', 'العناية بالفم'), icon: '🪥', sort: 11 },
+      { id: 'firstaid', name: T('First Aid', 'الإسعافات الأولية'), icon: '🩹', sort: 12 },
+      { id: 'devices', name: T('Medical Devices', 'أجهزة طبية'), icon: '🩺', sort: 13 },
+      { id: 'hygiene', name: T('Personal Hygiene', 'النظافة الشخصية'), icon: '🧼', sort: 14 }
     ],
     labels: [
       { id: 'otc', icon: '💊', name: T('OTC medicine', 'دواء بدون وصفة'), color: 'blue' },
