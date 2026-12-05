@@ -43,7 +43,6 @@ if (!(db.products || []).length && !(db.categories || []).length) {
   db.settings.payCash = true;
   db.settings.payVisa = true;
   db.settings.payMada = true;
-  save();
   console.log('Seed loaded: ' + db.products.length + ' products');
 }
 
