@@ -33,6 +33,20 @@ function loadDb() {
 sync.restore();
 let db = loadDb();
 
+if (!db.products.length && !db.categories.length) {
+  const c = seedData.catalog();
+  db.categories = c.categories;
+  db.labels = c.labels;
+  db.products = c.products;
+  db.promotions = c.promotions;
+  db.coupons = c.coupons;
+  db.settings.payCash = true;
+  db.settings.payVisa = true;
+  db.settings.payMada = true;
+  save();
+  console.log('Seed loaded: ' + db.products.length + ' products');
+}
+
 let saveTimer = null;
 function save() {
   if (saveTimer) return;
