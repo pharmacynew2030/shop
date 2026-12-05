@@ -7,6 +7,15 @@ const { priceCart, productOffer, H } = require('./pricing');
 const pay = require('./payments');
 const seedData = require('./seed');
 const sync = require('./supabase-sync');
+let __fcm = null;
+try {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const admin = require('firebase-admin');
+    admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+    __fcm = admin;
+    globalThis.__fcm = admin;
+  }
+} catch(e){ console.log('FCM init error', e.message); }
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -197,6 +206,19 @@ const server = http.createServer(async (req, res) => {
         catch (e) { console.error('payment create failed:', e.message); order.status = 'cancelled'; order.payment.status = 'failed'; restock(order); save(); return send(res, 502, { error: 'gateway' }); }
       }
       save();
+       try {
+  if (globalThis.__fcm) {
+    const snap = await globalThis.__fcm.firestore().collection('adminTokens').get();
+    const tokens = snap.docs.map(d => d.data().token).filter(Boolean);
+    if (tokens.length) {
+      await globalThis.__fcm.messaging().sendEachForMulticast({
+        tokens,
+        notification: { title: 'أوردر جديد 🔥', body: 'أوردر #' + order.no + ' من ' + (order.customer?.name || '') },
+        webpush: { notification: { icon: '/icon-192.png' } }
+      });
+    }
+  }
+} catch(e){ console.log('FCM error', e.message); }
       return send(res, 200, { order: pubOrder(order), pay: payInfo });
     }
     let m = /^\/api\/orders\/([\w-]+)$/.exec(p);
