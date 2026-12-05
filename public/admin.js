@@ -1,3 +1,16 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyDq9B1nSUxcekFvpjWPjDBowKgRan1snLc",
+  authDomain: "my-pharmacy-app-52bc0.firebaseapp.com",
+  projectId: "my-pharmacy-app-52bc0",
+  storageBucket: "my-pharmacy-app-52bc0.firebasestorage.app",
+  messagingSenderId: "39307299662",
+  appId: "1:39307299662:web:176172da551dfdc407ac1f"
+};
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+const auth = firebase.auth();
 /* Admin panel: orders, products, offers, coupons and settings. */
 (function () {
 'use strict';
