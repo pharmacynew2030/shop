@@ -224,7 +224,50 @@ function orderCard(o, full) {
       '<div class="sum"><div><span>' + t('subtotal') + '</span><span>' + money(tt.subtotal) + '</span></div>' + (tt.couponDiscount > 0 ? '<div class="g"><span>' + t('couponDisc') + (o.coupon ? ' (' + e(o.coupon) + ')' : '') + '</span><span>− ' + money(tt.couponDiscount) + '</span></div>' : '') + '<div><span>' + t('delivery') + '</span><span>' + (tt.shipping > 0 ? money(tt.shipping) : t('free')) + '</span></div><div class="t"><span>' + t('total') + '</span><span>' + money(tt.total) + '</span></div><div class="mu">' + t('vat', moneyT(tt.vat)) + '</div></div>' : '<div class="tot" style="margin-top:6px">' + money(tt.total) + '</div>') +
     '<div class="row" style="margin-top:8px"><span class="mu sp">' + t('payment') + ': ' + pmName + card + '</span><span class="status ' + (pm.status === 'paid' ? '' : pm.status === 'failed' ? 'b' : 'w') + '">' + t('ps_' + pm.status) + '</span></div></div>';
 }
-function drawOrders() {
+function drawAccount(){
+var u = JSON.parse(localStorage.getItem('q_account')||'null');
+var savedLoc = localStorage.getItem('q_loc')||'';
+var html = topBar(t('account')) + '<div class="card"><h3>👤 ' + t('account') + '</h3>';
+if(!u){
+html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_phone" placeholder="الجوال / Phone" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_pass" type="password" placeholder="كلمة السر / Password" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_addr" placeholder="العنوان / Address" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_city" placeholder="المدينة / City - عنيزة" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><button class="outline" onclick="getLoc()">📍 تحديد موقعي</button><span id="ac_loc" class="mu">'+savedLoc+'</span></div>'
++ '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ / Save</button></div>';
+}else{
+html += '<p><b>'+u.name+'</b><br>'+u.phone+'<br>'+u.addr+'<br>'+u.city+'</p>'
++ '<p class="mu">📍 '+ (savedLoc||'لم يتم تحديد الموقع') +'</p>'
++ '<div class="row"><button class="outline" onclick="getLoc()">📍 تحديث موقعي</button></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_addr2" placeholder="تعديل العنوان" style="flex:1"><button onclick="updateAddr()">حفظ العنوان</button></div>'
++ '<div class="row" style="margin-top:10px"><button class="outline" onclick="logoutAccount()">تسجيل خروج</button></div>';
+}
+html += '</div>';
+$(' #app').innerHTML = html;
+}
+function getLoc(){
+if(!navigator.geolocation){ toast('GPS غير متاح'); return; }
+navigator.geolocation.getCurrentPosition(function(p){
+var s = p.coords.latitude + ',' + p.coords.longitude;
+localStorage.setItem('q_loc', s);
+var el = $(' #ac_loc'); if(el) el.textContent = s;
+toast('تم حفظ موقعك 📍');
+}, function(){ toast('لم نستطع تحديد الموقع'); });
+}
+function saveAccount(){
+var u = {name: $(' #ac_name').value, phone: $(' #ac_phone').value, pass: $(' #ac_pass').value, addr: $(' #ac_addr').value, city: $(' #ac_city').value};
+if(!u.name || !u.phone){ toast('اكتب الاسم والجوال'); return; }
+localStorage.setItem('q_account', JSON.stringify(u));
+toast('تم حفظ حسابك ✅'); drawAccount();
+}
+function updateAddr(){
+var v = $(' #ac_addr2').value; if(!v) return;
+var u = JSON.parse(localStorage.getItem('q_account')||'{}'); u.addr = v;
+localStorage.setItem('q_account', JSON.stringify(u)); toast('تم حفظ العنوان ✅'); drawAccount();
+}
+function logoutAccount(){ localStorage.removeItem('q_account'); drawAccount(); }
+ function drawOrders() {
   $('#app').innerHTML = topBar(t('myOrders')) + '<div id="ol"><div class="mu">…</div></div>';
   if (!ST.orders.length) { $('#ol').innerHTML = '<div class="empty"><div class="e">📦</div><p>' + t('noOrders') + '</p><button data-go="#/">' + t('start') + '</button></div>'; return; }
   Promise.all(ST.orders.slice(0, 20).map(function (id) { return api('/api/orders/' + encodeURIComponent(id)).then(function (r) { return r.status === 200 ? r.json.order : null; }).catch(function () { return null; }); })).then(function (l) {
