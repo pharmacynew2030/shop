@@ -328,4 +328,25 @@ window.addEventListener('offline', function () { ST.offline = true; render(); })
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadData(function () { render(); reprice(function () { chrome(); }); });
 window.__shop = { ST: ST, t: t, render: render };
+ function getMyLocation() {
+  if (!navigator.geolocation) {
+    alert('متصفحك لا يدعم تحديد الموقع');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      var lat = position.coords.latitude;
+      var lng = position.coords.longitude;
+      alert('تم تحديد موقعك ✅\n' + lat + ', ' + lng);
+    },
+    function(error) {
+      if (error.code === error.PERMISSION_DENIED) {
+        alert('تم رفض إذن الموقع ❌\n\nروح للإعدادات وافتح اللوكيشن عشان نقدر نحدد مكانك');
+      } else {
+        alert('لم نستطع تحديد موقعك، حاول مرة أخرى');
+      }
+    }
+  );
+}
+window.getMyLocation = getMyLocation;
 })();
