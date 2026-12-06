@@ -247,16 +247,16 @@ function useMyGPS(i){
     saveLocs(_l); renderAccountLocs(); alert('تم تحديد موقعك');
   }, function(){ alert('فعل الـ GPS واسمح للمتصفح'); });
 }
- function renderAccountLocs(){
+function renderAccountLocs(){
   var _box = document.getElementById('myLocsBox');
   if(!_box) return;
   var _locs = getMyLocs();
-  var _h = '<b>📍 لوكيشناتي:</b><br>';
-  if(!_locs.length){ _h += '<span style="color:#888">مفيش لوكيشنات لسه</span><br>'; }
+  var _h = '<b>📍 لوكيشني</b><br>';
+  if(!_locs.length){ _h += '<span style="color:#888">لسه مفيش لوكيشنات</span><br>'; }
   for(var i=0;i<_locs.length;i++){
-    _h += '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;margin:6px 0"><span>📍 <b>'+_locs[i].name+'</b> - <a href="https://maps.google.com/?q='+_locs[i].lat+','+_locs[i].lng+'" target="_blank">فتح الخريطة</a></span><span><button onclick="useMyGPS('+i+')">GPS</button> <button onclick="editLoc('+i+')">تعديل</button> <button onclick="delLoc('+i+')">حذف</button></span></div>';
+    _h += '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;margin:6px 0"><span>📍 <b>'+_locs[i].name+'</b> - <a href="https://maps.google.com/?q='+_locs[i].lat+','+_locs[i].lng+'" target="_blank">فتح الخريطة</a></span><span><button onclick="editLoc('+i+')">تعديل</button> <button onclick="delLoc('+i+')">إزالة</button></span></div>';
   }
-  _h += '<button onclick="useMyGPS(\'new\')" style="width:100%;padding:10px;margin-top:6px">📍 إضافة لوكيشن بـ GPS</button><button onclick="addNewLoc()" style="width:100%;padding:10px;margin-top:6px">➕ إضافة لوكيشن بلينك</button>';
+  _h += '<button onclick="useMyGPS(\'new\')" style="width:100%;padding:10px;margin-top:6px">+ إضافة</button>';
   _box.innerHTML = _h;
 }
 function showLocPicker(){
