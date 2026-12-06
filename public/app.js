@@ -349,17 +349,15 @@ window.__shop = { ST: ST, t: t, render: render };
   );
 }
 window.getMyLocation = getMyLocation;
- // توصيل زرار تحديد موقعي تلقائي، من غير ما ندور عليه
-document.addEventListener('DOMContentLoaded', function() {
-  var allBtns = document.querySelectorAll('button');
-  for (var i = 0; i < allBtns.length; i++) {
-    if (allBtns[i].textContent.indexOf('تحديد موقعي') !== -1) {
-      allBtns[i].type = 'button';
-      allBtns[i].addEventListener('click', function(e) {
-        e.preventDefault();
-        getMyLocation();
-      });
-    }
+// توصيل زرار تحديد موقعي - طريقة قوية بتشتغل حتى لو الزرار اترسم متأخر
+document.addEventListener('click', function(e) {
+  var el = e.target;
+  while (el && el.tagName !== 'BUTTON' && el.tagName !== 'A' && el.tagName !== 'DIV') {
+    el = el.parentElement;
+  }
+  if (el && el.textContent.indexOf('تحديد موقعي') !== -1) {
+    e.preventDefault();
+    getMyLocation();
   }
 });
 })();
