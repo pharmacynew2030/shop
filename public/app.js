@@ -349,12 +349,9 @@ window.__shop = { ST: ST, t: t, render: render };
   );
 }
 window.getMyLocation = getMyLocation;
-// توصيل زرار تحديد موقعي - طريقة قوية بتشتغل حتى لو الزرار اترسم متأخر
+// توصيل زرار تحديد موقعي - نسخة مظبوطة مبتعطلش زرار حفظ
 document.addEventListener('click', function(e) {
-  var el = e.target;
-  while (el && el.tagName !== 'BUTTON' && el.tagName !== 'A' && el.tagName !== 'DIV') {
-    el = el.parentElement;
-  }
+  var el = e.target.closest ? e.target.closest('button, a') : null;
   if (el && el.textContent.indexOf('تحديد موقعي') !== -1) {
     e.preventDefault();
     getMyLocation();
