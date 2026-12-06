@@ -199,6 +199,7 @@ function drawCheckout() {
 function readForm() { ['name', 'phone', 'city', 'address', 'notes'].forEach(function (k) { var el = $('#' + k); if (el) ST.cust[k] = el.value; }); var r = document.querySelector('input[name=pay]:checked'); if (r) ST.pay = r.value; sset('shop-cust', ST.cust); sset('shop-pay', ST.pay); }
 function placeOrder() {
   readForm(); var c = ST.cust, E = {}; ST.errs = E;
+ c.lat = localStorage.getItem('shop-lat'); c.lng = localStorage.getItem('shop-lng'); if(c.lat) c.locLink = 'https://maps.google.com/?q=' + c.lat + ',' + c.lng;
   if ((c.name || '').trim().length < 2) E.name = t('e_name');
   if (!/^(05\d{8}|\+?9665\d{8}|009665\d{8})$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');
   if ((c.city || '').trim().length < 2) E.city = t('e_city');
@@ -335,9 +336,12 @@ window.__shop = { ST: ST, t: t, render: render };
   }
   navigator.geolocation.getCurrentPosition(
     function(position) {
-      var lat = position.coords.latitude;
-      var lng = position.coords.longitude;
-      alert('تم تحديد موقعك ✅\n' + lat + ', ' + lng);
+    var lat = position.coords.latitude;
+var lng = position.coords.longitude;
+localStorage.setItem('shop-lat', lat);
+localStorage.setItem('shop-lng', lng);
+if (window.ST) { ST.cust = ST.cust || {}; ST.cust.lat = lat; ST.cust.lng = lng; ST.cust.locLink = 'https://maps.google.com/?q=' + lat + ',' + lng; }
+alert('تم تحديد موقعك ✅\n' + lat + ', ' + lng);
     },
     function(error) {
       if (error.code === error.PERMISSION_DENIED) {
