@@ -198,8 +198,21 @@ function drawCheckout() {
 }
 function readForm() { ['name', 'phone', 'city', 'address', 'notes'].forEach(function (k) { var el = $('#' + k); if (el) ST.cust[k] = el.value; }); var r = document.querySelector('input[name=pay]:checked'); if (r) ST.pay = r.value; sset('shop-cust', ST.cust); sset('shop-pay', ST.pay); }
 function placeOrder() {
-  readForm(); var c = ST.cust, E = {}; ST.errs = E;
- c.lat = localStorage.getItem('shop-lat'); c.lng = localStorage.getItem('shop-lng'); if(c.lat) c.locLink = 'https://maps.google.com/?q=' + c.lat + ',' + c.lng;
+var _locs = (ST.cust && ST.cust.locations && ST.cust.locations.length) ? ST.cust.locations : ((ST.cust && ST.cust.lat) ? [{ name: ST.cust.address || 'موقعي', lat: ST.cust.lat, lng: ST.cust.lng }] : []);
+if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); showPage('account'); return; }
+var _chosen = _locs[0];
+if(_locs.length > 1){
+  var _m = 'اختر لوكيشن التوصيل:\n';
+  for(var _i = 0; _i < _locs.length; _i++){ _m += (_i + 1) + ' - ' + (_locs[_i].name || ('موقع ' + (_i + 1))) + '\n'; }
+  var _s = prompt(_m + '\nاكتب رقم اللوكيشن');
+  var _idx = parseInt(_s) - 1;
+  if(isNaN(_idx) || _idx < 0 || _idx >= _locs.length){ alert('اختيار غير صحيح'); return; }
+  _chosen = _locs[_idx];
+}
+readForm(); var c = ST.cust, E = {}; ST.errs = E;
+c.lat = _chosen.lat; c.lng = _chosen.lng; c.locName = _chosen.name || '';
+c.locLink = 'https://maps.google.com/?q=' + c.lat + ',' + c.lng;
+c.loc = c.locLink; c.location = c.locLink;
   if ((c.name || '').trim().length < 2) E.name = t('e_name');
   if (!/^(05\d{8}|\+?9665\d{8}|009665\d{8})$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');
   if ((c.city || '').trim().length < 2) E.city = t('e_city');
