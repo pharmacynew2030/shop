@@ -197,18 +197,90 @@ function drawCheckout() {
   if (!P) reprice(function () { if (route().v === 'checkout') drawCheckout(); });
 }
 function readForm() { ['name', 'phone', 'city', 'address', 'notes'].forEach(function (k) { var el = $('#' + k); if (el) ST.cust[k] = el.value; }); var r = document.querySelector('input[name=pay]:checked'); if (r) ST.pay = r.value; sset('shop-cust', ST.cust); sset('shop-pay', ST.pay); }
-function placeOrder() {
-var _locs = (ST.cust && ST.cust.locations && ST.cust.locations.length) ? ST.cust.locations : ((ST.cust && ST.cust.lat) ? [{ name: ST.cust.address || 'موقعي', lat: ST.cust.lat, lng: ST.cust.lng }] : []);
-if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); showPage('account'); return; }
-var _chosen = _locs[0];
-if(_locs.length > 1){
-  var _m = 'اختر لوكيشن التوصيل:\n';
-  for(var _i = 0; _i < _locs.length; _i++){ _m += (_i + 1) + ' - ' + (_locs[_i].name || ('موقع ' + (_i + 1))) + '\n'; }
-  var _s = prompt(_m + '\nاكتب رقم اللوكيشن');
-  var _idx = parseInt(_s) - 1;
-  if(isNaN(_idx) || _idx < 0 || _idx >= _locs.length){ alert('اختيار غير صحيح'); return; }
-  _chosen = _locs[_idx];
+// ===== لوكيشنات العميل =====
+function getMyLocs(){
+  if(ST.cust && ST.cust.locations && ST.cust.locations.length) return ST.cust.locations;
+  if(ST.cust && ST.cust.lat) return [{ name: ST.cust.address || 'موقعي', lat: ST.cust.lat, lng: ST.cust.lng }];
+  return [];
 }
+function saveLocs(list){
+  if(!ST.cust) ST.cust = {};
+  ST.cust.locations = list;
+  if(list.length){ ST.cust.lat = list[0].lat; ST.cust.lng = list[0].lng; ST.cust.address = list[0].name; }
+  if(typeof saveCust === 'function') saveCust();
+  localStorage.setItem('shop-locs', JSON.stringify(list));
+}
+ function addNewLoc(){
+  var _name = prompt('اسم اللوكيشن؟ مثال: المنزل / العمل');
+  if(!_name) return;
+  var _lat = prompt('الصق لينك جوجل ماب، أو اكتب خط العرض lat');
+  if(!_lat) return;
+  var _lng = null, _m = _lat.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if(_m){ _lat = parseFloat(_m[1]); _lng = parseFloat(_m[2]); }
+  else { _lat = parseFloat(_lat); _lng = parseFloat(prompt('اكتب خط الطول lng')); }
+  if(isNaN(_lat) || isNaN(_lng)){ alert('لوكيشن غير صحيح'); return; }
+  var _list = getMyLocs(); _list.push({ name: _name, lat: _lat, lng: _lng });
+  saveLocs(_list); renderAccountLocs(); alert('تمت إضافة ' + _name);
+}
+function delLoc(i){ if(!confirm('تمسح اللوكيشن ده؟')) return; var _l = getMyLocs(); _l.splice(i,1); saveLocs(_l); renderAccountLocs(); }
+function editLoc(i){
+  var _l = getMyLocs(); var _old = _l[i];
+  var _name = prompt('اسم اللوكيشن', _old.name); if(!_name) return;
+  var _lat = prompt('خط العرض lat', _old.lat); if(!_lat) return;
+  var _lng = prompt('خط الطول lng', _old.lng); if(!_lng) return;
+  _l[i] = { name: _name, lat: parseFloat(_lat), lng: parseFloat(_lng) };
+  saveLocs(_l); renderAccountLocs(); alert('تم التعديل');
+}
+function useMyGPS(i){
+  if(!navigator.geolocation){ alert('المتصفح مش بيدعم GPS'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    var _l = getMyLocs();
+    if(i === 'new'){ var _name = prompt('اسم اللوكيشن؟ مثال: المنزل / العمل') || 'موقعي'; _l.push({ name: _name, lat: p.coords.latitude, lng: p.coords.longitude }); }
+    else { _l[i].lat = p.coords.latitude; _l[i].lng = p.coords.longitude; }
+    saveLocs(_l); renderAccountLocs(); alert('تم تحديد موقعك');
+  }, function(){ alert('فعل الـ GPS واسمح للمتصفح'); });
+}
+ function renderAccountLocs(){
+  var _box = document.getElementById('myLocsBox');
+  if(!_box) return;
+  var _locs = getMyLocs();
+  var _h = '<b>📍 لوكيشناتي:</b><br>';
+  if(!_locs.length){ _h += '<span style="color:#888">مفيش لوكيشنات لسه</span><br>'; }
+  for(var i=0;i<_locs.length;i++){
+    _h += '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;margin:6px 0"><span>📍 <b>'+_locs[i].name+'</b> - <a href="https://maps.google.com/?q='+_locs[i].lat+','+_locs[i].lng+'" target="_blank">فتح الخريطة</a></span><span><button onclick="useMyGPS('+i+')">GPS</button> <button onclick="editLoc('+i+')">تعديل</button> <button onclick="delLoc('+i+')">حذف</button></span></div>';
+  }
+  _h += '<button onclick="useMyGPS(\'new\')" style="width:100%;padding:10px;margin-top:6px">📍 إضافة لوكيشن بـ GPS</button><button onclick="addNewLoc()" style="width:100%;padding:10px;margin-top:6px">➕ إضافة لوكيشن بلينك</button>';
+  _box.innerHTML = _h;
+}
+function showLocPicker(){
+  var _wrap = document.getElementById('locPickWrap');
+  if(_wrap) return;
+  var _btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('تأكيد الاوردر'));
+  if(!_btn) return;
+  var _locs = getMyLocs();
+  var _d = document.createElement('div');
+  _d.id = 'locPickWrap';
+  _d.style.cssText = 'background:#f8f8f8;border:1px solid #ddd;border-radius:12px;padding:12px;margin:12px 0;';
+  if(!_locs.length){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b><br><span style="color:#c00">مفيش لوكيشن محفوظ. روح حسابي وحدد موقعك الأول.</span>'; }
+  else if(_locs.length === 1){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b> ' + _locs[0].name + ' <span style="color:#0a7">✔ هيتبعت على اللوكيشن ده</span><select id="locPick" style="display:none"><option value="0">0</option></select>'; }
+  else { var _o=''; for(var i=0;i<_locs.length;i++){ _o+='<option value="'+i+'">'+_locs[i].name+'</option>'; } _d.innerHTML = '<b>📍 اختر لوكيشن التوصيل:</b><br><select id="locPick" style="width:100%;padding:10px;border-radius:8px;margin-top:6px;font-size:16px">'+_o+'</select>'; }
+  _btn.parentNode.insertBefore(_d, _btn);
+}
+setInterval(function(){
+  if(document.body.innerHTML.includes('تأكيد الاوردر')) showLocPicker();
+  if(document.body.innerHTML.includes('حسابي') && !document.getElementById('myLocsBox')){
+    var _b = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('تحديد موقعي'));
+    if(_b){ var _box2 = document.createElement('div'); _box2.id='myLocsBox'; _box2.style.cssText='background:#f8f8f8;border:1px solid #ddd;border-radius:12px;padding:12px;margin:12px 0;'; _b.parentNode.insertBefore(_box2, _b); renderAccountLocs(); }
+  }
+  if(document.getElementById('myLocsBox')) renderAccountLocs();
+}, 800);
+ function placeOrder() {
+var _locs = getMyLocs();
+if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); showPage('account'); return; }
+var _sel = document.getElementById('locPick');
+var _chosen = _locs[0];
+if(_locs.length > 1 && _sel){ _chosen = _locs[parseInt(_sel.value) || 0] || _locs[0]; }
+
 readForm(); var c = ST.cust, E = {}; ST.errs = E;
 c.lat = _chosen.lat; c.lng = _chosen.lng; c.locName = _chosen.name || '';
 c.locLink = 'https://maps.google.com/?q=' + c.lat + ',' + c.lng;
