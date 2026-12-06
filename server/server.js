@@ -180,7 +180,33 @@ const server = http.createServer(async (req, res) => {
       const b = await readJson(req);
       return send(res, 200, priceCart(db, Array.isArray(b.items) ? b.items.slice(0, 60) : [], b.coupon, now));
     }
-    if (p === '/api/orders' && req.method === 'POST') {
+    if (p === '/api/customer/register' && req.method === 'POST') {
+  const b = await readJson(req);
+  const phone = String(b.phone || '').replace(/\s-/g, '').replace(/^(\+966|00966|966)/, '0');
+  if (!/^05\d{8}$/.test(phone)) return send(res, 400, { error: 'phone' });
+  if (str(b.name, 80).length < 2) return send(res, 400, { error: 'name' });
+  if (str(b.password, 50).length < 4) return send(res, 400, { error: 'password' });
+  if (db.customers.find(x => x.phone === phone)) return send(res, 409, { error: 'exists' });
+  const c = { id: rid(14), name: str(b.name, 80), phone, password: str(b.password, 50), city: str(b.city, 60), address: str(b.address, 300), notes: str(b.notes, 300), lat: b.lat || null, lng: b.lng || null, mapsUrl: str(b.mapsUrl, 300), createdAt: now };
+  db.customers.push(c); save(db);
+  return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.phone, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl } });
+}
+if (p === '/api/customer/login' && req.method === 'POST') {
+  const b = await readJson(req);
+  const phone = String(b.phone || '').replace(/\s-/g, '').replace(/^(\+966|00966|966)/, '0');
+  const c = db.customers.find(x => x.phone === phone && x.password === str(b.password, 50));
+  if (!c) return send(res, 401, { error: 'login' });
+  return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.phone, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl } });
+}
+if (p === '/api/customer/update' && req.method === 'POST') {
+  const b = await readJson(req);
+  const c = db.customers.find(x => x.id === b.id && x.phone === b.phone);
+  if (!c) return send(res, 401, { error: 'login' });
+  c.name = str(b.name, 80) || c.name; c.city = str(b.city, 60); c.address = str(b.address, 300); c.notes = str(b.notes, 300); c.lat = b.lat || null; c.lng = b.lng || null; c.mapsUrl = str(b.mapsUrl, 300);
+  save(db);
+  return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.phone, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl } });
+}
+     if (p === '/api/orders' && req.method === 'POST') {
       if (limited(ip, 'order', 12, 10 * 60e3)) return send(res, 429, { error: 'rate' });
       const b = await readJson(req), s = db.settings, c = b.customer || {}, method = str(b.payment, 10);
       const phone = String(c.phone || '').replace(/[\s-]/g, '').replace(/^(\+966|00966|966)/, '0');
