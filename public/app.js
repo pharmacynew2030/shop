@@ -256,8 +256,45 @@ function renderAccountLocs(){
   for(var i=0;i<_locs.length;i++){
     _h += '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;margin:6px 0"><span>📍 <b>'+_locs[i].name+'</b> - <a href="https://maps.google.com/?q='+_locs[i].lat+','+_locs[i].lng+'" target="_blank">فتح الخريطة</a></span><span><button onclick="editLoc('+i+')">تعديل</button> <button onclick="delLoc('+i+')">إزالة</button></span></div>';
   }
-  _h += '<button onclick="useMyGPS(\'new\')" style="width:100%;padding:10px;margin-top:6px">+ إضافة</button>';
+  _h += '<button onclick="addNewLoc()" style="width:100%;padding:10px;margin-top:6px">+ إضافة</button>';
   _box.innerHTML = _h;
+}
+ function addNewLoc(){
+  var name = prompt('اسم اللوكيشن: مثل المنزل / العمل');
+  if(!name || !name.trim()) return;
+  if(!navigator.geolocation){ alert('جهازك مش بيدعم الـ GPS'); return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var locs = getMyLocs();
+    locs.push({name:name.trim(), lat:pos.coords.latitude, lng:pos.coords.longitude});
+    localStorage.setItem('myLocs', JSON.stringify(locs));
+    try{ localStorage.setItem('locs', JSON.stringify(locs)); }catch(e){}
+    renderAccountLocs();
+    alert('تم إضافة لوكيشن '+name+' ✅');
+  }, function(){ alert('مش قادر أجيب موقعك، افتح الـ GPS'); });
+}
+function editAccount(){
+  var u = JSON.parse(localStorage.getItem('currentUser') || localStorage.getItem('user') || '{}');
+  var newName = prompt('الاسم:', u.name || '');
+  if(newName === null) return;
+  var newPhone = prompt('رقم التليفون:', u.phone || '');
+  if(newPhone === null) return;
+  var newEmail = prompt('الإيميل:', u.email || '');
+  if(newEmail === null) return;
+  if(!newName.trim()){ alert('⚠️ لازم تكتب الاسم'); return; }
+  if(!newPhone.trim()){ alert('⚠️ لازم تكتب رقم التليفون'); return; }
+  if(!newEmail.trim()){ alert('⚠️ لازم تكتب الإيميل'); return; }
+  if(newEmail.indexOf('@') === -1){ alert('⚠️ اكتب إيميل صح فيه @'); return; }
+  u.name = newName.trim(); u.phone = newPhone.trim(); u.email = newEmail.trim();
+  localStorage.setItem('currentUser', JSON.stringify(u));
+  localStorage.setItem('user', JSON.stringify(u));
+  renderAccount();
+  alert('تم تحديث حسابك ✅');
+}
+function logoutAccount(){
+  localStorage.removeItem('currentUser');
+  localStorage.removeItem('user');
+  alert('تم تسجيل الخروج');
+  location.reload();
 }
 function showLocPicker(){
   var _wrap = document.getElementById('locPickWrap');
