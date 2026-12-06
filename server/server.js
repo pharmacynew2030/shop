@@ -61,14 +61,14 @@ function save() {
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB save error', e); }
-  sync.backup();
+  setImmediate(() => { try { sync.backup(); } catch(e){} });
   }, 100);
 }
 
 function flush() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('DB flush error', e); }
-     sync.backup();
+   setImmediate(() => { try { sync.backup(); } catch(e){} });
 }
 
 process.on('SIGTERM', () => { flush(); process.exit(0); });
