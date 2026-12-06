@@ -11,20 +11,20 @@ self.addEventListener('fetch', function (e) {
 });
 
 // استقبال الإشعار جوه تطبيق Admin
-self.addEventListener('push', function (e) {
-  var data = {};
-  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : '' }; }
-  var title = data.title || 'اوردر جديد';
-  var options = {
-    body: data.body || 'في اوردر جديد وصل',
-    icon: '/icons/admin-192.png',
-    badge: '/icons/admin-192.png',
-    tag: 'admin-order',
-    renotify: true,
-    data: { url: (data.url || '/admin'), orderId: data.orderId || '' }
-  };
-  e.waitUntil(self.registration.showNotification(title, options));
-});
+// self.addEventListener('push', function (e) {
+ // var data = {};
+//  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : '' }; }
+//  var title = data.title || 'اوردر جديد';
+//  var options = {
+//    body: data.body || 'في اوردر جديد وصل',
+//    icon: '/icons/admin-192.png',
+//    badge: '/icons/admin-192.png',
+//    tag: 'admin-order',
+//    renotify: true,
+//    data: { url: (data.url || '/admin'), orderId: data.orderId || '' }
+//  };
+//  e.waitUntil(self.registration.showNotification(title, options));
+//  });
 
 // لما تدوس على الإشعار يفتح تطبيق Admin
 self.addEventListener('notificationclick', function (e) {
