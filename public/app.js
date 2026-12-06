@@ -349,6 +349,8 @@ window.__shop = { ST: ST, t: t, render: render };
   );
 }
 window.getMyLocation = getMyLocation;
+ window.saveAccount = saveAccount;
+window.getLoc = getLoc;
 // توصيل زرار تحديد موقعي - نسخة مظبوطة مبتعطلش زرار حفظ
 document.addEventListener('click', function(e) {
   var el = e.target.closest ? e.target.closest('button, a') : null;
