@@ -199,8 +199,15 @@ function drawCheckout() {
 function readForm() { ['name', 'phone', 'city', 'address', 'notes'].forEach(function (k) { var el = $('#' + k); if (el) ST.cust[k] = el.value; }); var r = document.querySelector('input[name=pay]:checked'); if (r) ST.pay = r.value; sset('shop-cust', ST.cust); sset('shop-pay', ST.pay); }
 // ===== لوكيشنات العميل =====
 function getMyLocs(){
-  if(ST.cust && ST.cust.locations && ST.cust.locations.length) return ST.cust.locations;
-  if(ST.cust && ST.cust.lat) return [{ name: ST.cust.address || 'موقعي', lat: ST.cust.lat, lng: ST.cust.lng }];
+  var c = ST.cust || {};
+  if(c.locations && c.locations.length){ return c.locations; }
+  if(c.lat && c.lng){ return [{name: c.address || 'موقعي', lat: c.lat, lng: c.lng}]; }
+  try{
+    var s = localStorage.getItem('shop-locs');
+    if(s){ var a = JSON.parse(s); if(a && a.length){ return a; } }
+  }catch(e){}
+  var la = localStorage.getItem('shop-lat'), ln = localStorage.getItem('shop-lng');
+  if(la && ln){ return [{name: c.address || 'موقعي', lat: parseFloat(la), lng: parseFloat(ln)}]; }
   return [];
 }
 function saveLocs(list){
