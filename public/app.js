@@ -331,14 +331,13 @@ html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" st
 + '<div class="row" style="margin-top:8px"><button class="outline" onclick="getLoc()">📍 تحديد موقعي</button><span id="ac_loc" class="mu">'+savedLoc+'</span></div>'
 + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ / Save</button></div>';
 }else{
-html += '<p><b>'+u.name+'</b><br>'+u.phone+'<br>'+u.addr+'<br>'+u.city+'</p>'
-+ '<p class="mu">📍 '+ (savedLoc||'لم يتم تحديد الموقع') +'</p>'
-+ '<div class="row"><button class="outline" onclick="getLoc()">📍 تحديث موقعي</button></div>'
-+ '<div class="row" style="margin-top:8px"><input id="ac_addr2" placeholder="تعديل العنوان" style="flex:1"><button onclick="updateAddr()">حفظ العنوان</button></div>'
-+ '<div class="row" style="margin-top:10px"><button class="outline" onclick="logoutAccount()">تسجيل خروج</button></div>';
+html += '<p><b>'+u.name+'</b><br>'+u.phone+'<br>'+u.email+'</p>'
+ + '<div id="myLocsBox" style="margin-top:14px"></div>'
++ '<div class="row" style="margin-top:14px"><button class="outline" onclick="logoutAccount()">تسجيل خروج</button></div>';
 }
 html += '</div>';
 $(' #app').innerHTML = html;
+ renderAccountLocs();
 }
 function getLoc(){
 if(!navigator.geolocation){ toast('GPS غير متاح'); return; }
