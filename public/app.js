@@ -369,8 +369,10 @@ html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" st
 + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ / Save</button></div>';
 }else{
 html += '<p><b>'+u.name+'</b><br>'+u.phone+'<br>'+u.email+'</p>'
- + '<div id="myLocsBox" style="margin-top:14px"></div>'
-+ '<div class="row" style="margin-top:14px"><button class="outline" onclick="logoutAccount()">تسجيل خروج</button></div>';
++ '<div style="text-align:left;margin-top:8px"><button onclick="editAccount()">تعديل الحساب</button></div>'
++ '<div id="myLocsBox" style="margin-top:14px"></div>'
++ '<div class="row" style="margin-top:14px"></div>'
++ '<div style="margin-top:14px"><button class="outline" style="width:100%" onclick="logoutAccount()">تسجيل خروج</button></div>';
 }
 html += '</div>';
 $(' #app').innerHTML = html;
