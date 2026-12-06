@@ -90,7 +90,7 @@ window.addEventListener('hashchange', function () { render(); window.scrollTo(0,
 /* ---------- chrome: nav + mini bar ---------- */
 function chrome() {
   var n = count(), r = route().v, nav = $('#nav'), bar = $('#bar');
-  var tabs = [['home', '🏠', t('home'), '#/'], ['fav', '♥', t('favs'), '#/fav'], ['cart', '🛒', t('cart'), '#/cart'], ['orders', '📦', t('orders'), '#/orders']];
+  var tabs = [['home', '🏠', t('home'), '#/'], ['fav', '♥', t('favs'), '#/fav'], ['cart', '🛒', t('cart'), '#/cart'], ['orders', '📦', t('orders'), '#/orders'], ['account','👤', t('account'), '#/account']];
   nav.hidden = false; nav.innerHTML = tabs.map(function (x) { var on = (x[0] === r) || (x[0] === 'home' && r === 'p'); var b = x[0] === 'cart' && n ? '<span class="b">' + n + '</span>' : ''; return '<a href="' + x[3] + '" class="' + (on ? 'on' : '') + '"><span class="i">' + x[1] + '</span>' + x[2] + b + '</a>'; }).join('');
   if (n && r !== 'cart' && r !== 'checkout' && r !== 'p' && r !== 'order') {
     var tot = ST.priced ? ST.priced.total : Object.keys(ST.cart).reduce(function (a, id) { var p = prod(id); return a + (p ? p.price * ST.cart[id] : 0); }, 0);
