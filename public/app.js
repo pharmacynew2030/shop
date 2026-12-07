@@ -497,6 +497,7 @@ function editAccount(){
     + '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="saveAccount()">حفظ التعديل ✅</button><button class="outline" onclick="drawAccount()">إلغاء</button></div></div>';
   document.getElementById('app').innerHTML = html;
 }
+ window.editAccount = editAccount;
 function saveAccount(){
   var old = JSON.parse(localStorage.getItem('q_account')||'{}');
   var pass = document.getElementById('ac_pass').value;
