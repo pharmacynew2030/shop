@@ -599,10 +599,11 @@ var _map, _marker, _picked, _regLoc = null;
 
 function ensureLeaflet(cb){
   if(window.L && window.L.map) return cb();
-  if(window.L && !window.L.map) window.L = undefined;
+if(window.leaflet && !window.L) window.L = window.leaflet;
+if(window.leaflet && window.leaflet.map && !window.L.map) window.L = window.leaflet;
   var s = document.createElement('script');
   s.src = 'leaflet.js';
-  s.onload = function(){ cb(); };
+  s.onload = function(){ if(window.leaflet && !window.L) window.L = window.leaflet; cb(); };
   s.onerror = function(){ cb(); };
   document.head.appendChild(s);
   var l = document.createElement('link');
