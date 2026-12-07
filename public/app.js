@@ -389,7 +389,7 @@ toast('تم حفظ موقعك 📍');
 }, function(){ toast('لم نستطع تحديد الموقع'); });
 }
 function saveAccount(){
-var u = {name: $(' #ac_name').value, phone: $(' #ac_phone').value, pass: $(' #ac_pass').value, addr: $(' #ac_addr').value, city: $(' #ac_city').value};
+var u = {name: $(' #ac_name').value, phone: $(' #ac_phone').value, pass: $(' #ac_pass').value, addr: $(' #ac_addr').value, city: $(' #ac_city').value, email: $(' #ac_email').value};
 if(!u.name || !u.phone){ toast('اكتب الاسم والجوال'); return; }
 localStorage.setItem('q_account', JSON.stringify(u));
 toast('تم حفظ حسابك ✅'); drawAccount();
