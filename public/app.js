@@ -195,6 +195,7 @@ function drawCheckout() {
     '<div class="card sum"><div><span>' + t('items') + '</span><span>' + count() + '</span></div><div class="t"><span>' + t('total') + '</span><span>' + (P ? money(P.total) : '…') + '</span></div></div>' +
     '<button id="place" style="width:100%;font-size:18px;padding:16px"' + (ST.busy ? ' disabled' : '') + '>' + (ST.busy ? t('placing') : t('place') + ' · ' + (P ? moneyT(P.total) : '')) + '</button>';
   if (!P) reprice(function () { if (route().v === 'checkout') drawCheckout(); });
+ setTimeout(showLocPicker, 50);
 }
 function readForm() { ['name', 'phone', 'city', 'address', 'notes'].forEach(function (k) { var el = $('#' + k); if (el) ST.cust[k] = el.value; }); var r = document.querySelector('input[name=pay]:checked'); if (r) ST.pay = r.value; sset('shop-cust', ST.cust); sset('shop-pay', ST.pay); }
 // ===== لوكيشنات العميل =====
