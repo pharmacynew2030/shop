@@ -546,4 +546,49 @@ window.showLogin = showLogin;
 window.loginAccount = loginAccount;
 window.showRegister = showRegister;
 window.logoutAccount = logoutAccount;
+ function showRegister(){
+  var html = topBar(t('account')) + '<div class="card"><h3>📝 تسجيل جديد</h3>'
+    + '<div class="row"><input id="ac_name" placeholder="الاسم"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_phone" placeholder="رقم الجوال"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_email" placeholder="الايميل"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_pass" type="password" placeholder="كلمة السر"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_addr" placeholder="العنوان"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_city" placeholder="المدينة"></div>'
+    + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ ✅</button> <button class="outline" onclick="drawAccount()">رجوع</button></div></div>';
+  document.getElementById('app').innerHTML = html;
+}
+function showLogin(){
+  var html = topBar(t('account')) + '<div class="card"><h3>🔑 تسجيل دخول</h3>'
+    + '<div class="row"><input id="lg_email" placeholder="الايميل"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="lg_pass" type="password" placeholder="كلمة السر"></div>'
+    + '<div class="row" style="margin-top:10px"><button onclick="loginAccount()">دخول ✅</button> <button class="outline" onclick="drawAccount()">رجوع</button></div></div>';
+  document.getElementById('app').innerHTML = html;
+}
+function loginAccount(){
+  var email = document.getElementById('lg_email').value.trim();
+  var pass = document.getElementById('lg_pass').value;
+  var users = JSON.parse(localStorage.getItem('q_users')||'[]');
+  var found = users.find(function(x){ return x.email === email && x.pass === pass; });
+  if(!found){ toast('الايميل أو كلمة السر غلط'); return; }
+  localStorage.setItem('q_account', JSON.stringify(found));
+  drawAccount();
+  toast('أهلاً بيك ' + (found.name||''));
+}
+function saveAccount(){
+  var name = document.getElementById('ac_name').value.trim();
+  var phone = document.getElementById('ac_phone').value.trim();
+  var email = document.getElementById('ac_email').value.trim();
+  var pass = document.getElementById('ac_pass').value;
+  var addr = document.getElementById('ac_addr') ? document.getElementById('ac_addr').value.trim() : '';
+  var city = document.getElementById('ac_city') ? document.getElementById('ac_city').value.trim() : '';
+  if(!name || !phone || !email || !pass){ toast('كمل كل البيانات'); return; }
+  var u = {name:name, phone:phone, email:email, pass:pass, addr:addr, city:city};
+  var users = JSON.parse(localStorage.getItem('q_users')||'[]');
+  var idx = users.findIndex(function(x){ return x.email === email; });
+  if(idx >= 0) users[idx] = u; else users.push(u);
+  localStorage.setItem('q_users', JSON.stringify(users));
+  localStorage.setItem('q_account', JSON.stringify(u));
+  drawAccount();
+  toast('تم حفظ البيانات ✅');
+}
 })();
