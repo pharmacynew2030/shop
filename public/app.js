@@ -277,7 +277,7 @@ function showLocPicker(){
 }
  function placeOrder() {
 var _locs = getMyLocs();
-if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); showPage('account'); return; }
+if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); go('#/account'); return; }
 var _sel = document.getElementById('locPick');
 var _chosen = _locs[0];
 if(_locs.length > 1 && _sel){ _chosen = _locs[parseInt(_sel.value) || 0] || _locs[0]; }
