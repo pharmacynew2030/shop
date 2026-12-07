@@ -494,4 +494,31 @@ document.addEventListener('click', function(e) {
     getMyLocation();
   }
 });
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  var t = (b.textContent||'').trim();
+
+  if(t === 'تعديل الحساب'){
+    document.querySelectorAll('#accountPage input, #accountPage select').forEach(function(i){ i.disabled = false; });
+    alert('عدل بياناتك ودوس حفظ');
+  }
+  if(t === '+ إضافة' || t.includes('إضافة')){
+    if(typeof getMyLocation === 'function') getMyLocation();
+  }
+  if(t === 'تعديل'){
+    if(typeof getMyLocation === 'function') getMyLocation();
+  }
+  if(t === 'إزالة'){
+    localStorage.removeItem('myLocation');
+    localStorage.removeItem('location');
+    alert('تم إزالة الموقع');
+  }
+  if(t.includes('تسجيل الخروج')){
+    localStorage.clear();
+    sessionStorage.clear();
+    alert('تم تسجيل الخروج');
+    location.reload();
+  }
+});
 })();
