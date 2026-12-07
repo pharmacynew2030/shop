@@ -628,9 +628,9 @@ function openMapPicker(oldLoc, onSave){
   ensureLeaflet(function(){
     if(!window.L){ document.getElementById('pickErr').textContent = 'الخريطة مش راضية تتحمل، دوس استخدم موقعي الحالي GPS'; return; }
     if(_map){ try{_map.remove();}catch(e){} _map=null; }
-    _map = L.map('pickMap').setView([lat,lng], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
-    _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
+    _map = window.L.map('pickMap').setView([lat,lng], 14);
+   window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
+    _marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
     _map.on('click', function(e){ _picked={lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
     _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat, lng:p.lng}; });
     setTimeout(function(){ _map.invalidateSize(); _map.setView([lat,lng],14); }, 300);
