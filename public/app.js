@@ -594,4 +594,139 @@ function saveAccount(){
   drawAccount();
   toast('تم حفظ البيانات ✅');
 }
+ // ===== FIX FINAL كامل: لوكيشن في التسجيل + إضافة + تعديل =====
+var _map, _marker, _picked, _regLoc = null;
+
+function ensureLeaflet(cb){
+  if(window.L) return cb();
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+  s.onload = cb; s.onerror = function(){ cb(); };
+  document.head.appendChild(s);
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(l);
+}
+
+function openMapPicker(oldLoc, onSave){
+  var old = document.getElementById('mapWrap'); if(old) old.remove();
+  var lat = oldLoc ? oldLoc.lat : 26.33, lng = oldLoc ? oldLoc.lng : 43.97;
+  var html = '<div id="mapWrap" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px">'
+    + '<div style="background:#fff;width:100%;max-width:480px;border-radius:14px;padding:14px">'
+    + '<b>📍 اختر موقعك من الخريطة</b>'
+    + '<div id="pickMap" style="height:320px;border-radius:10px;margin:10px 0;background:#eee"></div>'
+    + '<input id="pickName" placeholder="اسم المكان - مثال: المنزل / العمل" style="width:100%;padding:10px;box-sizing:border-box" value="'+(oldLoc?oldLoc.name:'')+'">'
+    + '<button onclick="useMyGPSInPicker()" class="outline" style="width:100%;margin-top:8px">📍 استخدم موقعي الحالي GPS</button>'
+    + '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="confirmMapPick()" style="flex:1">حفظ المكان ✅</button><button class="outline" onclick="closeMapPick()">إلغاء</button></div>'
+    + '<div id="pickErr" style="color:#c00;font-size:13px;margin-top:6px"></div>'
+    + '</div></div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+  _picked = {lat:lat, lng:lng};
+  window._onMapSave = onSave;
+  ensureLeaflet(function(){
+    if(!window.L){ document.getElementById('pickErr').textContent = 'الخريطة مش راضية تتحمل، دوس استخدم موقعي الحالي GPS'; return; }
+    if(_map){ try{_map.remove();}catch(e){} _map=null; }
+    _map = L.map('pickMap').setView([lat,lng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
+    _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
+    _map.on('click', function(e){ _picked={lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
+    _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat, lng:p.lng}; });
+    setTimeout(function(){ _map.invalidateSize(); _map.setView([lat,lng],14); }, 300);
+    setTimeout(function(){ _map.invalidateSize(); }, 900);
+  });
+}
+function useMyGPSInPicker(){
+  if(!navigator.geolocation){ alert('فعل الـ GPS'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    _picked = {lat:p.coords.latitude, lng:p.coords.longitude};
+    if(_map){ _map.setView([_picked.lat,_picked.lng],16); _marker.setLatLng([_picked.lat,_picked.lng]); }
+    toast('تم تحديد موقعك 📍');
+  }, function(){ alert('اسمح للمتصفح يحدد موقعك، أو اختار من الخريطة'); });
+}
+function confirmMapPick(){
+  var name = document.getElementById('pickName').value.trim();
+  if(!name){ alert('اكتب اسم المكان'); return; }
+  if(!_picked){ alert('اختار مكان من الخريطة'); return; }
+  window._onMapSave(name, _picked.lat, _picked.lng);
+  closeMapPick();
+}
+function closeMapPick(){ var w=document.getElementById('mapWrap'); if(w) w.remove(); }
+
+// 1 - إضافة لوكيشن تاني: الخريطة تفتح لوحدها + خانة الاسم جوه الخريطة
+function addNewLoc(){
+  openMapPicker(null, function(name, lat, lng){
+    var list = getMyLocs(); list.push({name:name, lat:lat, lng:lng});
+    saveLocs(list); renderAccountLocs(); toast('تمت إضافة '+name);
+  });
+}
+// 2 - تعديل: الخريطة تفتح لوحدها على مكانه القديم + الاسم القديم مكتوب
+function editLoc(i){
+  var list = getMyLocs(); var old = list[i];
+  openMapPicker(old, function(name, lat, lng){
+    list[i] = {name:name, lat:lat, lng:lng};
+    saveLocs(list); renderAccountLocs(); toast('تم التعديل ✅');
+  });
+}
+// 3 - تسجيل جديد: خانة اللوكيشن ظاهرة قبل الحفظ
+function pickRegLoc(){
+  openMapPicker(_regLoc, function(name, lat, lng){
+    _regLoc = {name:name, lat:lat, lng:lng};
+    var el = document.getElementById('regLocLabel');
+    if(el){ el.textContent = '📍 ' + name + ' - ' + lat.toFixed(5) + ', ' + lng.toFixed(5); el.style.color = '#0a7'; }
+    toast('تم اختيار موقعك 📍');
+  });
+}
+function showRegister(){
+  _regLoc = null;
+  var html = topBar(t('account')) + '<div class="card"><h3>📝 تسجيل جديد</h3>'
+    + '<div class="row"><input id="ac_name" placeholder="الاسم"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_phone" placeholder="رقم الجوال"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_email" placeholder="الايميل"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_pass" type="password" placeholder="كلمة السر"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_addr" placeholder="العنوان"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_city" placeholder="المدينة"></div>'
+    + '<div style="margin-top:12px;background:#f0f7ff;border:1px dashed #2a7ae2;border-radius:10px;padding:10px">'
+    + '<b>📍 اللوكيشن</b><br>'
+    + '<div id="regLocLabel" style="font-size:13px;color:#c00;margin:6px 0">⚠️ لسه ماخترتش موقعك</div>'
+    + '<button class="outline" onclick="pickRegLoc()" style="width:100%">📍 اختر موقعك من الخريطة</button>'
+    + '</div>'
+    + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ ✅</button> <button class="outline" onclick="drawAccount()">رجوع</button></div></div>';
+  document.getElementById('app').innerHTML = html;
+}
+// لو داس حفظ من غير لوكيشن، الخريطة تفتح لوحدها
+var _oldSaveAccount2 = saveAccount;
+var _savingReg = false;
+saveAccount = function(){
+  if(!_regLoc && !_savingReg && document.getElementById('regLocLabel')){
+    var n = document.getElementById('ac_name');
+    var p = document.getElementById('ac_phone');
+    if(!n || !n.value.trim() || !p || !p.value.trim()){ alert('اكتب الاسم والجوال الأول'); return; }
+    _savingReg = true;
+    openMapPicker(null, function(name, lat, lng){
+      _regLoc = {name:name, lat:lat, lng:lng};
+      _savingReg = false;
+      saveAccount();
+    });
+    return;
+  }
+  _oldSaveAccount2();
+  if(_regLoc){
+    var list = getMyLocs();
+    var exists = false;
+    for(var i=0;i<list.length;i++){ if(list[i].lat===_regLoc.lat && list[i].lng===_regLoc.lng) exists=true; }
+    if(!exists){ list.push(_regLoc); saveLocs(list); }
+    _regLoc = null;
+  }
+  _savingReg = false;
+};
+window.openMapPicker = openMapPicker;
+window.confirmMapPick = confirmMapPick;
+window.closeMapPick = closeMapPick;
+window.useMyGPSInPicker = useMyGPSInPicker;
+window.addNewLoc = addNewLoc;
+window.editLoc = editLoc;
+window.pickRegLoc = pickRegLoc;
+window.showRegister = showRegister;
+window.saveAccount = saveAccount;
 })();
