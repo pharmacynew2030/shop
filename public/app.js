@@ -275,7 +275,7 @@ function editAccount(){
   localStorage.setItem('currentUser', JSON.stringify(u));
   localStorage.setItem('user', JSON.stringify(u));
  localStorage.setItem('q_account', JSON.stringify(u));
-  renderAccount();
+  drawAccount();
   alert('تم تحديث حسابك ✅');
 }
 function logoutAccount(){
