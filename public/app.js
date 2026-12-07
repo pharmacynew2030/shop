@@ -362,6 +362,7 @@ var html = topBar(t('account')) + '<div class="card"><h3>👤 ' + t('account') +
 if(!u){
 html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" style="flex:1"></div>'
 + '<div class="row" style="margin-top:8px"><input id="ac_phone" placeholder="الجوال / Phone" style="flex:1"></div>'
++ '<div class="row" style="margin-top:8px"><input id="ac_email" placeholder="الايميل / Email" style="flex:1"></div>'
 + '<div class="row" style="margin-top:8px"><input id="ac_pass" type="password" placeholder="كلمة السر / Password" style="flex:1"></div>'
 + '<div class="row" style="margin-top:8px"><input id="ac_addr" placeholder="العنوان / Address" style="flex:1"></div>'
 + '<div class="row" style="margin-top:8px"><input id="ac_city" placeholder="المدينة / City - عنيزة" style="flex:1"></div>'
