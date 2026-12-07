@@ -461,9 +461,10 @@ function openMapPicker(oldLoc, onSave){
   var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
  if(_map){ try{ _map.remove(); }catch(e){} _map = null; }
 _map = window.L.map('pickMap').setView([lat,lng], 18);
-window.L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(_map);
- setTimeout(function(){ _map.invalidateSize(); }, 800);
-_marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(_map);
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(_map);
+setTimeout(function(){ _map.invalidateSize(); _map.setView([lat,lng],18); _map.setZoom(18); }, 800);
+_marker = window.L.marker([lat,lng],{draggable:true, icon: window.L.divIcon({className:'', html:'<div style="font-size:32px;line-height:1">📍</div>', iconSize:[32,32], iconAnchor:[16,32]})}).addTo(_map);
  _picked = {lat:lat, lng:lng};
   _map.on('click', function(e){ _picked = {lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
   _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat,lng:p.lng}; });
@@ -629,19 +630,20 @@ function openMapPicker(oldLoc, onSave){
     if(!window.L){ document.getElementById('pickErr').textContent = 'الخريطة مش راضية تتحمل، دوس استخدم موقعي الحالي GPS'; return; }
     if(_map){ try{_map.remove();}catch(e){} _map=null; }
     _map = window.L.map('pickMap').setView([lat,lng], 18);
-window.L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(_map);
-   _marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
-    _map.on('click', function(e){ _picked={lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(_map);
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(_map);
+_marker = window.L.marker([lat,lng],{draggable:true, icon: window.L.divIcon({className:'', html:'<div style="font-size:32px;line-height:1">📍</div>', iconSize:[32,32], iconAnchor:[16,32]})}).addTo(_map);
+   _map.on('click', function(e){ _picked={lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
     _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat, lng:p.lng}; });
     setTimeout(function(){ _map.invalidateSize(); _map.setView([lat,lng],18); }, 300);
-    setTimeout(function(){ _map.invalidateSize(); }, 900);
+setTimeout(function(){ _map.invalidateSize(); _map.setView([lat,lng],18); _map.setZoom(18); }, 900);
   });
 }
 function useMyGPSInPicker(){
   if(!navigator.geolocation){ alert('فعل الـ GPS'); return; }
   navigator.geolocation.getCurrentPosition(function(p){
     _picked = {lat:p.coords.latitude, lng:p.coords.longitude};
-    if(_map){ _map.setView([_picked.lat,_picked.lng],16); _marker.setLatLng([_picked.lat,_picked.lng]); }
+    if(_map){ _map.setView([_picked.lat,_picked.lng],18); _marker.setLatLng([_picked.lat,_picked.lng]); }
     toast('تم تحديد موقعك 📍');
   }, function(){ alert('اسمح للمتصفح يحدد موقعك، أو اختار من الخريطة'); });
 }
