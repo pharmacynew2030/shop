@@ -287,6 +287,7 @@ function editAccount(){
   u.name = newName.trim(); u.phone = newPhone.trim(); u.email = newEmail.trim();
   localStorage.setItem('currentUser', JSON.stringify(u));
   localStorage.setItem('user', JSON.stringify(u));
+ localStorage.setItem('q_account', JSON.stringify(u));
   renderAccount();
   alert('تم تحديث حسابك ✅');
 }
