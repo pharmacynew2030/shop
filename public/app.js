@@ -312,6 +312,21 @@ function orderCard(o, full) {
       '<div class="sum"><div><span>' + t('subtotal') + '</span><span>' + money(tt.subtotal) + '</span></div>' + (tt.couponDiscount > 0 ? '<div class="g"><span>' + t('couponDisc') + (o.coupon ? ' (' + e(o.coupon) + ')' : '') + '</span><span>− ' + money(tt.couponDiscount) + '</span></div>' : '') + '<div><span>' + t('delivery') + '</span><span>' + (tt.shipping > 0 ? money(tt.shipping) : t('free')) + '</span></div><div class="t"><span>' + t('total') + '</span><span>' + money(tt.total) + '</span></div><div class="mu">' + t('vat', moneyT(tt.vat)) + '</div></div>' : '<div class="tot" style="margin-top:6px">' + money(tt.total) + '</div>') +
     '<div class="row" style="margin-top:8px"><span class="mu sp">' + t('payment') + ': ' + pmName + card + '</span><span class="status ' + (pm.status === 'paid' ? '' : pm.status === 'failed' ? 'b' : 'w') + '">' + t('ps_' + pm.status) + '</span></div></div>';
 }
+function editAccount(){
+  var u = JSON.parse(localStorage.getItem('q_account')||'null');
+  if(!u) return drawAccount();
+  var html = topBar(t('account')) + '<div class="card"><h3>👤 ' + t('account') + '</h3>';
+  html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" style="flex:1" value="'+(u.name||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_phone" placeholder="الجوال / Phone" style="flex:1" value="'+(u.phone||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_email" placeholder="الإيميل / Email" style="flex:1" value="'+(u.email||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_pass" type="password" placeholder="كلمة السر / Password" style="flex:1" value="'+(u.pass||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_addr" placeholder="العنوان / Address" style="flex:1" value="'+(u.addr||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><input id="ac_city" placeholder="المدينة / City" style="flex:1" value="'+(u.city||'')+'"></div>'
+    + '<div class="row" style="margin-top:8px"><button class="outline" onclick="getLoc()">📍 تحديد موقعي</button><span id="ac_loc" class="mu">'+(localStorage.getItem('q_loc')||'')+'</span></div>'
+    + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ / Save</button></div>';
+  html += '</div>';
+  $('#app').innerHTML = html;
+}
 function drawAccount(){
 var u = JSON.parse(localStorage.getItem('q_account')||'null');
 var savedLoc = localStorage.getItem('q_loc')||'';
