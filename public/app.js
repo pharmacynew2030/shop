@@ -247,20 +247,6 @@ function useMyGPS(i){
     saveLocs(_l); renderAccountLocs(); alert('تم تحديد موقعك');
   }, function(){ alert('فعل الـ GPS واسمح للمتصفح'); });
 }
-function editLoc(i){
-  var locs = getMyLocs();
-  var old = locs[i];
-  if(!old) return;
-  var name = prompt("اسم الموقع:", old.name || "");
-  if(name === null) return;
-  var lat = prompt("خط العرض (lat):", old.lat || "");
-  if(lat === null) return;
-  var lng = prompt("خط الطول (lng):", old.lng || "");
-  if(lng === null) return;
-  locs[i] = {name: name, lat: parseFloat(lat), lng: parseFloat(lng)};
-  saveLocs(locs);
-  renderAccountLocs();
-}
  function renderAccountLocs(){
   var _box = document.getElementById('myLocsBox');
   if(!_box) return;
