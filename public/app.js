@@ -451,4 +451,104 @@ window.editLoc = editLoc;
 window.logoutAccount = logoutAccount;
 window.showLocPicker = showLocPicker;
 window.getLoc = getLoc;
+ // ===== FIX: خريطة + حساب =====
+var _map, _marker, _picked;
+function openMapPicker(oldLoc, onSave){
+  var old = document.getElementById('mapWrap'); if(old) old.remove();
+  var html = '<div id="mapWrap" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center">'
+    + '<div style="background:#fff;width:92%;max-width:480px;border-radius:14px;padding:14px">'
+    + '<b>📍 اختر موقعك من الخريطة</b>'
+    + '<div id="pickMap" style="height:320px;border-radius:10px;margin:10px 0"></div>'
+    + '<input id="pickName" placeholder="اسم المكان - مثال: المنزل / العمل" style="width:100%;padding:10px" value="'+(oldLoc?oldLoc.name:'')+'">'
+    + '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="confirmMapPick()" style="flex:1">حفظ المكان ✅</button><button class="outline" onclick="closeMapPick()">إلغاء</button></div>'
+    + '</div></div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+  var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
+  _map = L.map('pickMap').setView([lat,lng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(_map);
+  _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
+  _picked = {lat:lat, lng:lng};
+  _map.on('click', function(e){ _picked = {lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
+  _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat,lng:p.lng}; });
+  window._onMapSave = onSave;
+}
+function confirmMapPick(){
+  var name = document.getElementById('pickName').value.trim();
+  if(!name){ alert('اكتب اسم المكان'); return; }
+  window._onMapSave(name, _picked.lat, _picked.lng);
+  closeMapPick();
+}
+function closeMapPick(){ var w=document.getElementById('mapWrap'); if(w) w.remove(); }
+function addNewLoc(){
+  openMapPicker(null, function(name, lat, lng){
+    var list = getMyLocs(); list.push({name:name, lat:lat, lng:lng});
+    saveLocs(list); renderAccountLocs(); toast('تمت إضافة '+name);
+  });
+}
+function editLoc(i){
+  var list = getMyLocs(); var old = list[i];
+  openMapPicker(old, function(name, lat, lng){
+    list[i] = {name:name, lat:lat, lng:lng};
+    saveLocs(list); renderAccountLocs(); toast('تم التعديل ✅');
+  });
+}
+function editAccount(){
+  var u = JSON.parse(localStorage.getItem('q_account')||'{}');
+  var html = '<div class="card"><h3>✏️ تعديل الحساب</h3>'
+    + '<input id="ac_name" value="'+(u.name||'')+'" placeholder="الاسم" style="width:100%;margin-top:8px;padding:10px">'
+    + '<input id="ac_phone" value="'+(u.phone||'')+'" placeholder="الجوال" style="width:100%;margin-top:8px;padding:10px">'
+    + '<input id="ac_email" value="'+(u.email||'')+'" placeholder="الايميل" style="width:100%;margin-top:8px;padding:10px">'
+    + '<input id="ac_pass" type="password" value="'+(u.pass||'')+'" placeholder="كلمة السر" style="width:100%;margin-top:8px;padding:10px">'
+    + '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="saveAccount()">حفظ التعديل ✅</button><button class="outline" onclick="drawAccount()">إلغاء</button></div></div>';
+  document.getElementById('app').innerHTML = html;
+}
+function saveAccount(){
+  var old = JSON.parse(localStorage.getItem('q_account')||'{}');
+  var pass = document.getElementById('ac_pass').value;
+  if(!pass) pass = old.pass || '';
+  var u = { name: document.getElementById('ac_name').value, phone: document.getElementById('ac_phone').value, email: document.getElementById('ac_email').value, pass: pass, addr: old.addr||'', city: old.city||'عنيزة' };
+  if(!u.name || !u.phone){ toast('اكتب الاسم والجوال'); return; }
+  if(!u.email || !u.pass){ toast('اكتب الايميل والباسورد'); return; }
+  var users = JSON.parse(localStorage.getItem('q_users')||'[]');
+  var idx = users.findIndex(function(x){ return x.email===u.email; });
+  if(idx>=0) users[idx]=u; else users.push(u);
+  localStorage.setItem('q_users', JSON.stringify(users));
+  localStorage.setItem('q_account', JSON.stringify(u));
+  toast('تم حفظ حسابك ✅'); drawAccount();
+}
+function showLogin(){
+  var html = '<div class="card"><h3>🔑 تسجيل دخول</h3>'
+    + '<input id="lg_email" placeholder="الايميل" style="width:100%;margin-top:8px;padding:10px">'
+    + '<input id="lg_pass" type="password" placeholder="كلمة السر" style="width:100%;margin-top:8px;padding:10px">'
+    + '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="loginAccount()">دخول</button><button class="outline" onclick="drawAccount()">رجوع</button></div></div>';
+  document.getElementById('app').innerHTML = html;
+}
+function loginAccount(){
+  var email = document.getElementById('lg_email').value.trim();
+  var pass = document.getElementById('lg_pass').value;
+  var users = JSON.parse(localStorage.getItem('q_users')||'[]');
+  var found = users.find(function(x){ return x.email===email && x.pass===pass; });
+  if(!found){ toast('الايميل أو الباسورد غلط'); return; }
+  localStorage.setItem('q_account', JSON.stringify(found));
+  toast('أهلاً بيك يا '+found.name+' ✅'); drawAccount();
+}
+function showRegister(){
+  localStorage.removeItem('q_account');
+  drawAccount();
+}
+function logoutAccount(){
+  localStorage.removeItem('q_account');
+  drawAccount();
+}
+window.openMapPicker = openMapPicker;
+window.confirmMapPick = confirmMapPick;
+window.closeMapPick = closeMapPick;
+window.addNewLoc = addNewLoc;
+window.editLoc = editLoc;
+window.editAccount = editAccount;
+window.saveAccount = saveAccount;
+window.showLogin = showLogin;
+window.loginAccount = loginAccount;
+window.showRegister = showRegister;
+window.logoutAccount = logoutAccount;
 })();
