@@ -92,6 +92,8 @@ function ibanOk(v) {
 /* ---- helpers ---- */
 const rid = n => crypto.randomBytes(n).toString('base64url').replace(/[-_]/g, 'x').slice(0, n);
 const str = (v, max = 200) => String(v == null ? '' : v).trim().slice(0, max);
+const normPhone = (p) => String(p||'').replace(/[\s\-\(\)]/g,'');
+const validPhone = (p) => { var d = String(p||'').replace(/\D/g,''); return d.length >= 7 && d.length <= 15; }
 const bil = (o, max = 200) => ({ en: str(o && o.en, max), ar: str(o && o.ar, max) });
 const num = (v, d = 0) => { v = Number(v); return Number.isFinite(v) ? v : d; };
 const hits = new Map();
@@ -182,8 +184,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/customer/register' && req.method === 'POST') {
   const b = await readJson(req);
-  const phone = String(b.phone || '').replace(/\s-/g, '').replace(/^(\+966|00966|966)/, '0');
-  if (!/^05\d{8}$/.test(phone)) return send(res, 400, { error: 'phone' });
+  const phone = normPhone(b.phone);
+if (!validPhone(phone)) return send(res, 400, { error: 'phone' });
   if (str(b.name, 80).length < 2) return send(res, 400, { error: 'name' });
   if (str(b.password, 50).length < 4) return send(res, 400, { error: 'password' });
   if (db.customers.find(x => x.phone === phone)) return send(res, 409, { error: 'exists' });
@@ -193,14 +195,14 @@ const server = http.createServer(async (req, res) => {
 }
 if (p === '/api/customer/login' && req.method === 'POST') {
   const b = await readJson(req);
-  const phone = String(b.phone || '').replace(/\s-/g, '').replace(/^(\+966|00966|966)/, '0');
+  const phone = normPhone(b.phone);
   const c = db.customers.find(x => x.phone === phone && x.password === str(b.password, 50));
   if (!c) return send(res, 401, { error: 'login' });
   return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.phone, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl } });
 }
 if (p === '/api/customer/update' && req.method === 'POST') {
   const b = await readJson(req);
-  const c = db.customers.find(x => x.id === b.id && x.phone === b.phone);
+  const c = db.customers.find(x => x.id === b.id && x.phone === normPhone(b.phone));
   if (!c) return send(res, 401, { error: 'login' });
   c.name = str(b.name, 80) || c.name; c.city = str(b.city, 60); c.address = str(b.address, 300); c.notes = str(b.notes, 300); c.lat = b.lat || null; c.lng = b.lng || null; c.mapsUrl = str(b.mapsUrl, 300);
   save(db);
@@ -209,10 +211,10 @@ if (p === '/api/customer/update' && req.method === 'POST') {
      if (p === '/api/orders' && req.method === 'POST') {
       if (limited(ip, 'order', 12, 10 * 60e3)) return send(res, 429, { error: 'rate' });
       const b = await readJson(req), s = db.settings, c = b.customer || {}, method = str(b.payment, 10);
-      const phone = String(c.phone || '').replace(/[\s-]/g, '').replace(/^(\+966|00966|966)/, '0');
+     const phone = normPhone(c.phone);
+     if (!validPhone(phone)) return send(res, 400, { error: 'phone' });
       if (str(c.name, 80).length < 2) return send(res, 400, { error: 'name' });
-      if (!/^05\d{8}$/.test(phone)) return send(res, 400, { error: 'phone' });
-      if (str(c.city, 60).length < 2) return send(res, 400, { error: 'city' });
+     if (str(c.city, 60).length < 2) return send(res, 400, { error: 'city' });
       if (str(c.address, 300).length < 4) return send(res, 400, { error: 'address' });
       if (!['cash', 'visa', 'mada'].includes(method) || !s['pay' + method[0].toUpperCase() + method.slice(1)]) return send(res, 400, { error: 'payment' });
       const priced = priceCart(db, Array.isArray(b.items) ? b.items.slice(0, 60) : [], b.coupon, now);
