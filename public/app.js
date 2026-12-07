@@ -259,19 +259,6 @@ function renderAccountLocs(){
   _h += '<button onclick="addNewLoc()" style="width:100%;padding:10px;margin-top:6px">+ إضافة</button>';
   _box.innerHTML = _h;
 }
- function addNewLoc(){
-  var name = prompt('اسم اللوكيشن: مثل المنزل / العمل');
-  if(!name || !name.trim()) return;
-  if(!navigator.geolocation){ alert('جهازك مش بيدعم الـ GPS'); return; }
-  navigator.geolocation.getCurrentPosition(function(pos){
-    var locs = getMyLocs();
-    locs.push({name:name.trim(), lat:pos.coords.latitude, lng:pos.coords.longitude});
-    localStorage.setItem('myLocs', JSON.stringify(locs));
-    try{ localStorage.setItem('locs', JSON.stringify(locs)); }catch(e){}
-    renderAccountLocs();
-    alert('تم إضافة لوكيشن '+name+' ✅');
-  }, function(){ alert('مش قادر أجيب موقعك، افتح الـ GPS'); });
-}
 function editAccount(){
   var u = JSON.parse(localStorage.getItem('currentUser') || localStorage.getItem('user') || '{}');
   var newName = prompt('الاسم:', u.name || '');
