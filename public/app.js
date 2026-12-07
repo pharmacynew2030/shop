@@ -486,39 +486,4 @@ alert('تم تحديد موقعك ✅\n' + lat + ', ' + lng);
 window.getMyLocation = getMyLocation;
  window.saveAccount = saveAccount;
 window.getLoc = getLoc;
-// توصيل زرار تحديد موقعي - نسخة مظبوطة مبتعطلش زرار حفظ
-document.addEventListener('click', function(e) {
-  var el = e.target.closest ? e.target.closest('button, a') : null;
-  if (el && el.textContent.indexOf('تحديد موقعي') !== -1) {
-    e.preventDefault();
-    getMyLocation();
-  }
-});
-document.addEventListener('click', function(e){
-  var b = e.target.closest('button');
-  if(!b) return;
-  var t = (b.textContent||'').trim();
-
-  if(t === 'تعديل الحساب'){
-    document.querySelectorAll('#accountPage input, #accountPage select').forEach(function(i){ i.disabled = false; });
-    alert('عدل بياناتك ودوس حفظ');
-  }
-  if(t === '+ إضافة' || t.includes('إضافة')){
-    if(typeof getMyLocation === 'function') getMyLocation();
-  }
-  if(t === 'تعديل'){
-    if(typeof getMyLocation === 'function') getMyLocation();
-  }
-  if(t === 'إزالة'){
-    localStorage.removeItem('myLocation');
-    localStorage.removeItem('location');
-    alert('تم إزالة الموقع');
-  }
-  if(t.includes('تسجيل الخروج')){
-    localStorage.clear();
-    sessionStorage.clear();
-    alert('تم تسجيل الخروج');
-    location.reload();
-  }
-});
 })();
