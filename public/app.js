@@ -312,7 +312,7 @@ function orderCard(o, full) {
       '<div class="sum"><div><span>' + t('subtotal') + '</span><span>' + money(tt.subtotal) + '</span></div>' + (tt.couponDiscount > 0 ? '<div class="g"><span>' + t('couponDisc') + (o.coupon ? ' (' + e(o.coupon) + ')' : '') + '</span><span>− ' + money(tt.couponDiscount) + '</span></div>' : '') + '<div><span>' + t('delivery') + '</span><span>' + (tt.shipping > 0 ? money(tt.shipping) : t('free')) + '</span></div><div class="t"><span>' + t('total') + '</span><span>' + money(tt.total) + '</span></div><div class="mu">' + t('vat', moneyT(tt.vat)) + '</div></div>' : '<div class="tot" style="margin-top:6px">' + money(tt.total) + '</div>') +
     '<div class="row" style="margin-top:8px"><span class="mu sp">' + t('payment') + ': ' + pmName + card + '</span><span class="status ' + (pm.status === 'paid' ? '' : pm.status === 'failed' ? 'b' : 'w') + '">' + t('ps_' + pm.status) + '</span></div></div>';
 }
-function editAccount(){
+function drawAccount(){
   var u = JSON.parse(localStorage.getItem('q_account')||'null');
   if(!u) return drawAccount();
   var html = topBar(t('account')) + '<div class="card"><h3>👤 ' + t('account') + '</h3>';
