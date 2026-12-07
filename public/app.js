@@ -461,7 +461,7 @@ function openMapPicker(oldLoc, onSave){
   var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
  if(_map){ try{ _map.remove(); }catch(e){} _map = null; }
   _map = L.map('pickMap').setView([lat,lng], 14);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19, subdomains:'abcd'}).addTo(_map);
  setTimeout(function(){ _map.invalidateSize(); }, 800);
   _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
   _picked = {lat:lat, lng:lng};
