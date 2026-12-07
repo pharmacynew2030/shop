@@ -598,14 +598,16 @@ function saveAccount(){
 var _map, _marker, _picked, _regLoc = null;
 
 function ensureLeaflet(cb){
-  if(window.L) return cb();
+  if(window.L && window.L.map) return cb();
+  if(window.L && !window.L.map) window.L = undefined;
   var s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
-  s.onload = cb; s.onerror = function(){ cb(); };
+  s.src = 'leaflet.js';
+  s.onload = function(){ cb(); };
+  s.onerror = function(){ cb(); };
   document.head.appendChild(s);
   var l = document.createElement('link');
   l.rel = 'stylesheet';
-  l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+  l.href = 'leaflet.css';
   document.head.appendChild(l);
 }
 
