@@ -459,5 +459,14 @@ alert('تم تحديد موقعك ✅\n' + lat + ', ' + lng);
 }
 window.getMyLocation = getMyLocation;
  window.saveAccount = saveAccount;
+ window.getMyLocs = getMyLocs;
+window.saveLocs = saveLocs;
+window.renderAccountLocs = renderAccountLocs;
+window.addNewLoc = addNewLoc;
+window.delLoc = delLoc;
+window.editLoc = editLoc;
+window.editAccount = editAccount;
+window.logoutAccount = logoutAccount;
+window.showLocPicker = showLocPicker;
 window.getLoc = getLoc;
 })();
