@@ -732,4 +732,5 @@ window.editLoc = editLoc;
 window.pickRegLoc = pickRegLoc;
 window.showRegister = showRegister;
 window.saveAccount = saveAccount;
+window.drawAccount = drawAccount;
 })();
