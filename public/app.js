@@ -278,12 +278,6 @@ function editAccount(){
   drawAccount();
   alert('تم تحديث حسابك ✅');
 }
-function logoutAccount(){
-  localStorage.removeItem('currentUser');
-  localStorage.removeItem('user');
-  alert('تم تسجيل الخروج');
-  location.reload();
-}
 function showLocPicker(){
   var _wrap = document.getElementById('locPickWrap');
   if(_wrap) return;
