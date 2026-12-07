@@ -461,7 +461,7 @@ function openMapPicker(oldLoc, onSave){
   var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
  if(_map){ try{ _map.remove(); }catch(e){} _map = null; }
 _map = window.L.map('pickMap').setView([lat,lng], 14);
-window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19, subdomains:'abcd'}).addTo(_map);
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19, attribution:'Esri, OpenStreetMap'}).addTo(_map);
  setTimeout(function(){ _map.invalidateSize(); }, 800);
 _marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
  _picked = {lat:lat, lng:lng};
@@ -629,7 +629,7 @@ function openMapPicker(oldLoc, onSave){
     if(!window.L){ document.getElementById('pickErr').textContent = 'الخريطة مش راضية تتحمل، دوس استخدم موقعي الحالي GPS'; return; }
     if(_map){ try{_map.remove();}catch(e){} _map=null; }
     _map = window.L.map('pickMap').setView([lat,lng], 14);
-window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(_map);
+window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19, attribution:'Esri, OpenStreetMap'}).addTo(_map);
    _marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
     _map.on('click', function(e){ _picked={lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
     _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat, lng:p.lng}; });
