@@ -247,13 +247,6 @@ function useMyGPS(i){
     saveLocs(_l); renderAccountLocs(); alert('تم تحديد موقعك');
   }, function(){ alert('فعل الـ GPS واسمح للمتصفح'); });
 }
-function delLoc(i){
-  var locs = getMyLocs();
-  if(!confirm("حذف هذا الموقع؟")) return;
-  locs.splice(i, 1);
-  saveLocs(locs);
-  renderAccountLocs();
-}
 function editLoc(i){
   var locs = getMyLocs();
   var old = locs[i];
