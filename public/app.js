@@ -260,24 +260,6 @@ function useMyGPS(i){
   _h += '<button onclick="addNewLoc()" style="width:100%;padding:10px;margin-top:6px">+ إضافة</button>';
   _box.innerHTML = _h;
 }
-function editAccount(){
-  var u = JSON.parse(localStorage.getItem('currentUser') || localStorage.getItem('user') || '{}');
-  var newName = prompt('الاسم:', u.name || '');
-  if(newName === null) return;
-  var newPhone = prompt('رقم التليفون:', u.phone || '');
-  if(newPhone === null) return;
-  var newEmail = prompt('الإيميل:', u.email || '');
-  if(newEmail === null) return;
-  if(!newName.trim()){ alert('⚠️ لازم تكتب الاسم'); return; }
-  if(!newPhone.trim()){ alert('⚠️ لازم تكتب رقم التليفون'); return; }
-  if(!newEmail.trim()){ alert('⚠️ لازم تكتب الإيميل'); return; }
-  if(newEmail.indexOf('@') === -1){ alert('⚠️ اكتب إيميل صح فيه @'); return; }
-  u.name = newName.trim(); u.phone = newPhone.trim(); u.email = newEmail.trim();
-  localStorage.setItem('currentUser', JSON.stringify(u));
-  localStorage.setItem('user', JSON.stringify(u));
- localStorage.setItem('q_account', JSON.stringify(u));
-  drawAccount();
-  alert('تم تحديث حسابك ✅');
 }
 function showLocPicker(){
   var _wrap = document.getElementById('locPickWrap');
@@ -344,8 +326,8 @@ html += '<div class="row"><input id="ac_name" placeholder="الاسم / Name" st
 + '<div class="row" style="margin-top:8px"><button class="outline" onclick="getLoc()">📍 تحديد موقعي</button><span id="ac_loc" class="mu">'+savedLoc+'</span></div>'
 + '<div class="row" style="margin-top:10px"><button onclick="saveAccount()">حفظ / Save</button></div>';
 }else{
-html += '<p><b>'+u.name+'</b><br>'+u.phone+'<br>'+u.email+'</p>'
-+ '<div style="text-align:left;margin-top:8px"><button onclick="editAccount()">تعديل الحساب</button></div>'
+html += '<p><b>'+(u.name||'')+'</b><br>'+(u.phone||'')+'<br>'+(u.email||'مفيش إيميل')+'</p>'
+ + '<div style="text-align:left;margin-top:8px"><button onclick="editAccount()">تعديل الحساب</button></div>'
 + '<div id="myLocsBox" style="margin-top:14px"></div>'
 + '<div class="row" style="margin-top:14px"></div>'
 + '<div style="margin-top:14px"><button class="outline" style="width:100%" onclick="logoutAccount()">تسجيل خروج</button></div>';
