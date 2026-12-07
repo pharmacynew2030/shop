@@ -461,6 +461,7 @@ function openMapPicker(oldLoc, onSave){
   var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
   _map = L.map('pickMap').setView([lat,lng], 14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(_map);
+ setTimeout(function(){ _map.invalidateSize(); }, 300);
   _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
   _picked = {lat:lat, lng:lng};
   _map.on('click', function(e){ _picked = {lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
