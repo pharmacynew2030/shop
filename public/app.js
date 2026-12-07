@@ -328,7 +328,7 @@ html += '<p><b>'+(u.name||'')+'</b><br>'+(u.phone||'')+'<br>'+(u.email||'مفي�
 + '<div style="margin-top:14px"><button class="outline" style="width:100%" onclick="logoutAccount()">تسجيل خروج</button></div>';
 }
 html += '</div>';
-$(' #app').innerHTML = html;
+$('#app').innerHTML = html;
  renderAccountLocs();
 }
 function getLoc(){
