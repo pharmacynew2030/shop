@@ -292,14 +292,6 @@ function showLocPicker(){
   else { var _o=''; for(var i=0;i<_locs.length;i++){ _o+='<option value="'+i+'">'+_locs[i].name+'</option>'; } _d.innerHTML = '<b>📍 اختر لوكيشن التوصيل:</b><br><select id="locPick" style="width:100%;padding:10px;border-radius:8px;margin-top:6px;font-size:16px">'+_o+'</select>'; }
   _btn.parentNode.insertBefore(_d, _btn);
 }
-setInterval(function(){
-  if(document.body.innerHTML.includes('تأكيد الاوردر')) showLocPicker();
-  if(document.body.innerHTML.includes('حسابي') && !document.getElementById('myLocsBox')){
-    var _b = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('تحديد موقعي'));
-    if(_b){ var _box2 = document.createElement('div'); _box2.id='myLocsBox'; _box2.style.cssText='background:#f8f8f8;border:1px solid #ddd;border-radius:12px;padding:12px;margin:12px 0;'; _b.parentNode.insertBefore(_box2, _b); renderAccountLocs(); }
-  }
-  if(document.getElementById('myLocsBox')) renderAccountLocs();
-}, 800);
  function placeOrder() {
 var _locs = getMyLocs();
 if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); showPage('account'); return; }
