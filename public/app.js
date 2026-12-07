@@ -460,11 +460,11 @@ function openMapPicker(oldLoc, onSave){
   document.body.insertAdjacentHTML('beforeend', html);
   var lat = oldLoc?oldLoc.lat:26.33, lng = oldLoc?oldLoc.lng:43.97;
  if(_map){ try{ _map.remove(); }catch(e){} _map = null; }
-  _map = L.map('pickMap').setView([lat,lng], 14);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19, subdomains:'abcd'}).addTo(_map);
+_map = window.L.map('pickMap').setView([lat,lng], 14);
+window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19, subdomains:'abcd'}).addTo(_map);
  setTimeout(function(){ _map.invalidateSize(); }, 800);
-  _marker = L.marker([lat,lng], {draggable:true}).addTo(_map);
-  _picked = {lat:lat, lng:lng};
+_marker = window.L.marker([lat,lng], {draggable:true}).addTo(_map);
+ _picked = {lat:lat, lng:lng};
   _map.on('click', function(e){ _picked = {lat:e.latlng.lat, lng:e.latlng.lng}; _marker.setLatLng(e.latlng); });
   _marker.on('dragend', function(){ var p=_marker.getLatLng(); _picked={lat:p.lat,lng:p.lng}; });
   window._onMapSave = onSave;
