@@ -1,7 +1,7 @@
 // --- توكن الكاستومر للإشعارات ---
 (function(){
   const firebaseConfig = {
-    apiKey: "AIzaSyDq9B1nSUxcekFvpjWPjDBowKgRan1snLc",
+    apiKey: "AIzaSyDq9B1nSUxcekFvpjWPjDBowKgRanlsnLc",
     authDomain: "my-pharmacy-app-52bc0.firebaseapp.com",
     projectId: "my-pharmacy-app-52bc0",
     storageBucket: "my-pharmacy-app-52bc0.firebasestorage.app",
