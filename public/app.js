@@ -24,7 +24,6 @@
       const token = await messaging.getToken({ vapidKey: VAPID_KEY });
       if (token) localStorage.setItem('customerFcmToken', token);
 alert('تم تفعيل إشعارات الطلب ✅');
-}catch(e){ ...
     }catch(e){ console.log('customer token fail', e.message); }
   }
   window.addEventListener('load', initCustomerToken);
