@@ -52,6 +52,7 @@ if (!(db.products || []).length && !(db.categories || []).length) {
   db.settings.payCash = true;
   db.settings.payVisa = true;
   db.settings.payMada = true;
+  db.settings.payNetwork = true;
   console.log('Seed loaded: ' + db.products.length + ' products');
 }
 
