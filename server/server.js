@@ -303,7 +303,7 @@ payment: { method, status: method === 'cash' ? 'pending' : 'awaiting', provider:
         const pc = pay.cfg(db.settings);
         if (req.method === 'GET') { const { secret, adminHash, moyasarKey, ...rest } = db.settings; return send(res, 200, Object.assign(rest, { provider: pc.provider, providerFromEnv: !!process.env.PAYMENT_PROVIDER, moyasarKeySet: !!pc.key, moyasarKeyHint: pc.key ? pc.key.slice(0, 8) + '…' + pc.key.slice(-4) : '', keyFromEnv: !!process.env.MOYASAR_SECRET_KEY, hasIcon: hasIcon() })); }
         const b = await readJson(req), s = db.settings;
-        s.storeName = bil(b.storeName, 60); s.appName = str(b.appName, 24); s.shippingFee = Math.max(0, num(b.shippingFee)); s.freeShippingOver = Math.max(0, num(b.freeShippingOver)); s.payCash = !!b.payCash; s.payVisa = !!b.payVisa; s.payMada = !!b.payMada;
+        s.storeName = bil(b.storeName, 60); s.appName = str(b.appName, 24); s.shippingFee = Math.max(0, num(b.shippingFee)); s.freeShippingOver = Math.max(0, num(b.freeShippingOver)); s.payCash = !!b.payCash; s.payVisa = !!b.payVisa; s.payMada = !!b.payMada; s.payNetwork = !!b.payNetwork;
         if (b.paymentProvider !== undefined) { if (!['', 'demo', 'moyasar'].includes(b.paymentProvider)) return send(res, 400, { error: 'provider' }); s.paymentProvider = b.paymentProvider; }
         if (b.clearMoyasarKey) s.moyasarKey = '';
         if (b.moyasarKey) { if (!/^sk_(test|live)_[A-Za-z0-9]{10,}$/.test(String(b.moyasarKey).trim())) return send(res, 400, { error: 'key' }); s.moyasarKey = String(b.moyasarKey).trim(); }
