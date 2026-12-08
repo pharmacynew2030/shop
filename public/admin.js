@@ -1,3 +1,6 @@
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/admin-sw.js');
+}
 const firebaseConfig = {
   apiKey: "AIzaSyDq9B1nSUxcekFvpjWPjDBowKgRanlsnLc",
   authDomain: "my-pharmacy-app-52bc0.firebaseapp.com",
