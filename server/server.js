@@ -199,7 +199,7 @@ if (p === '/api/customer/login' && req.method === 'POST') {
 const email = str(b.email, 120).toLowerCase();
 const c = db.customers.find(x => x.password === str(b.password, 50) && ((phone && x.phone === phone) || (email && (x.email || '').toLowerCase() === email)));
   if (!c) return send(res, 401, { error: 'login' });
- return send(200, {ok:true, customer: {id: c.id, name: c.name, phone: c.phone, email: c.email, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl, locations: c.locations || []}});
+ return send(res, 200, {ok:true, customer: {id: c.id, name: c.name, phone: c.phone, email: c.email, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl, locations: c.locations || []}});
 }
 if (p === '/api/customer/update' && req.method === 'POST') {
   const b = await readJson(req);
