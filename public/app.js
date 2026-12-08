@@ -269,8 +269,7 @@ function useMyGPS(i){
 function showLocPicker(){
   var _wrap = document.getElementById('locPickWrap');
   if(_wrap) return;
-  var _btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('تأكيد الاوردر'));
-  if(!_btn) return;
+  var _btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('اتمام الشراء') || (b.textContent||'').includes('تأكيد الاوردر') || (b.textContent||'').includes('تأكيد الطلب'));
   var _locs = getMyLocs();
   var _d = document.createElement('div');
   _d.id = 'locPickWrap';
@@ -278,7 +277,7 @@ function showLocPicker(){
   if(!_locs.length){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b><br><span style="color:#c00">مفيش لوكيشن محفوظ. روح حسابي وحدد موقعك الأول.</span>'; }
   else if(_locs.length === 1){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b> ' + _locs[0].name + ' <span style="color:#0a7">✔ هيتبعت على اللوكيشن ده</span><select id="locPick" style="display:none"><option value="0">0</option></select>'; }
   else { var _o=''; for(var i=0;i<_locs.length;i++){ _o+='<option value="'+i+'">'+_locs[i].name+'</option>'; } _d.innerHTML = '<b>📍 اختر لوكيشن التوصيل:</b><br><select id="locPick" style="width:100%;padding:10px;border-radius:8px;margin-top:6px;font-size:16px">'+_o+'</select>'; }
-  _btn.parentNode.insertBefore(_d, _btn);
+  if(_btn && _btn.parentNode){ _btn.parentNode.insertBefore(_d, _btn); } else { var _app = document.getElementById('app'); if(_app) _app.appendChild(_d); }
 }
  function placeOrder() {
 var _locs = getMyLocs();
