@@ -170,7 +170,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/config' && req.method === 'GET') {
       const s = db.settings, pr = pay.cfg(db.settings), cardReady = pr.provider === 'demo' || !!pr.key;
       return send(res, 200, { currency: 'SAR', vatRate: s.vatRate, pricesIncludeVat: s.pricesIncludeVat !== false, storeName: s.storeName, appName: appNameOf(), iconVer: s.iconVer || 0, shippingFee: s.shippingFee, freeShippingOver: s.freeShippingOver,
-        pay: { cash: !!s.payCash, visa: !!s.payVisa && cardReady, mada: !!s.payMada && cardReady }, provider: pr.provider });
+        pay: { cash: !!s.payCash, visa: !!s.payVisa && cardReady, mada: !!s.payMada && cardReady, network: !!s.payNetwork }, provider: pr.provider });
     }
     if (p === '/api/products' && req.method === 'GET') {
       sweep();
