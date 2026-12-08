@@ -219,7 +219,7 @@ function drawCart() {
 }
 function drawCheckout() {
   if (!count()) { go('#/cart'); return; }
-  var c = ST.cust, E = ST.errs, P = ST.priced, pm = ST.cfg.pay || {}, methods = [['cash', '💵', t('cash'), t('cashD')], ['visa', '💳', t('visa'), t('visaD')], ['mada', '💳', t('mada'), t('madaD')]].filter(function (m) { return pm[m[0]]; });
+  var c = ST.cust, E = ST.errs, P = ST.priced, pm = ST.cfg.pay || {}, methods = [['cash', '💵', t('cash'), t('cashD')], ['visa', '💳', t('visa'), t('visaD')], ['mada', '💳', t('mada'), t('madaD')], ['network', '💳', t('network'), t('networkD')]].filter(function (m) { return pm[m[0]]; });
   if (!methods.some(function (m) { return m[0] === ST.pay; })) ST.pay = methods.length ? methods[0][0] : 'cash';
   var f = function (id, label, val, extra) { return '<label>' + label + '</label><input id="' + id + '" value="' + e(val || '') + '" ' + (extra || '') + '>' + (E[id] ? '<div class="err">' + E[id] + '</div>' : ''); };
   $('#app').innerHTML = '<div class="top"><button class="outline sm" data-go="#/cart">‹ ' + t('back') + '</button><div class="sp"></div></div><h2>' + t('checkout') + '</h2><div class="card"><h3 style="margin-top:0">' + t('yourDetails') + '</h3>' +
