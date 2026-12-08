@@ -607,21 +607,7 @@ function loginAccount(){
     toast('أهلاً بيك ' + (found2.name||''));
   });
 }
-    var users2 = JSON.parse(localStorage.getItem('q_users')||'[]');
-    var found = users2.find(function(x){ return x.email === email && x.pass === pass; });
-    if(!found){ toast('الايميل أو كلمة السر غلط'); return; }
-    localStorage.setItem('q_account', JSON.stringify(found));
-    drawAccount();
-    toast('أهلاً بيك ' + (found.name||''));
-  }).catch(function(){
-    var users3 = JSON.parse(localStorage.getItem('q_users')||'[]');
-    var found2 = users3.find(function(x){ return x.email === email && x.pass === pass; });
-    if(!found2){ toast('الايميل أو كلمة السر غلط'); return; }
-    localStorage.setItem('q_account', JSON.stringify(found2));
-    drawAccount();
-    toast('أهلاً بيك ' + (found2.name||''));
-  });
-}
+   
 function saveAccount(){
   var name = document.getElementById('ac_name').value.trim();
   var phone = document.getElementById('ac_phone').value.trim();
