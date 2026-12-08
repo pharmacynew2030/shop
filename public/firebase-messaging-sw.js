@@ -14,7 +14,6 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  if (payload.notification) return;
   self.registration.showNotification(payload.notification.title, {
     body: payload.notification.body,
     icon: '/icon.png',
