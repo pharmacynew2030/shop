@@ -286,8 +286,7 @@ c.lat = _chosen.lat; c.lng = _chosen.lng; c.locName = _chosen.name || '';
 c.locLink = 'https://maps.google.com/?q=' + c.lat + ',' + c.lng;
 c.loc = c.locLink; c.location = c.locLink;
   if ((c.name || '').trim().length < 2) E.name = t('e_name');
-  if (!/^(05\d{8}|\+?9665\d{8}|009665\d{8})$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');
-  if ((c.city || '').trim().length < 2) E.city = t('e_city');
+  if (!/^\+?\d{7,15}$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');  if ((c.city || '').trim().length < 2) E.city = t('e_city');
   if ((c.address || '').trim().length < 4) E.address = t('e_address');
   if (Object.keys(E).length) { drawCheckout(); var first = $('.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
   ST.busy = true; drawCheckout();
