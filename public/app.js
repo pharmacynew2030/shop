@@ -591,6 +591,14 @@ function saveAccount(){
   if(idx >= 0) users[idx] = u; else users.push(u);
   localStorage.setItem('q_users', JSON.stringify(users));
   localStorage.setItem('q_account', JSON.stringify(u));
+  try{
+    var locs = [];
+    if(typeof _regLoc !== 'undefined' && _regLoc) locs = [_regLoc];
+    else if(typeof getMyLocs === 'function'){ try{ locs = getMyLocs() || []; }catch(e){} }
+    api('/api/customer/register', {method:'POST', body:{name:name, phone:phone, email:email, password:pass, city:city, address:addr, locations:locs}}).then(function(r){
+      if(r.status === 200 && r.json && r.json.customer){ localStorage.setItem('q_account', JSON.stringify(u)); }
+    }).catch(function(){});
+  }catch(e){}
   drawAccount();
   toast('تم حفظ البيانات ✅');
 }
