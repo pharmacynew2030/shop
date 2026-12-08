@@ -21,8 +21,9 @@
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       const messaging = firebase.messaging();
-      const token = await messaging.getToken({ vapidKey: VAPID_KEY });
-      if (token) localStorage.setItem('customerFcmToken', token);
+    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+await navigator.serviceWorker.ready;
+const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });      if (token) localStorage.setItem('customerFcmToken', token);
 alert('تم تفعيل إشعارات الطلب ✅');
 }catch(e){ alert('فشل الإشعارات: ' + e.message); }  }
 window.addEventListener('load', async () => {
