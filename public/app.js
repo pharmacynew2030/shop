@@ -313,7 +313,9 @@ function showLocPicker(){
   if(_btn && _btn.parentNode){ _btn.parentNode.insertBefore(_d, _btn); } else { var _app = document.getElementById('app'); if(_app) _app.appendChild(_d); }
 }
  function placeOrder() {
-var _locs = getMyLocs();
+var _u = JSON.parse(localStorage.getItem('q_account')||'null');
+if(!_u){ alert('الرجاء تسجيل الدخول'); go('#/account'); return; }
+   var _locs = getMyLocs();
 if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأول'); go('#/account'); return; }
 var _sel = document.getElementById('locPick');
 var _chosen = _locs[0];
