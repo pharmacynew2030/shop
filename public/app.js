@@ -30,7 +30,7 @@ window.addEventListener('load', async () => {
       await navigator.serviceWorker.ready;
     }
     initCustomerToken();
-  }); }})();
+  }); })();
 /* Store app: browse, favourites, cart with offers and coupons, checkout (cash / Visa / mada), English and Arabic. */
 (function () {
 'use strict';
