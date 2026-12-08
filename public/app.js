@@ -295,7 +295,7 @@ c.loc = c.locLink; c.location = c.locLink;
   if ((c.address || '').trim().length < 4) E.address = t('e_address');
   if (Object.keys(E).length) { drawCheckout(); var first = $('.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
   ST.busy = true; drawCheckout();
-  api('/api/orders', { method: 'POST', body: { items: Object.keys(ST.cart).map(function (id) { return { id: id, qty: ST.cart[id] }; }), coupon: ST.coupon, customer: c, payment: ST.pay, lang: ST.lang } }).then(function (r) {
+  api('/api/orders', { method: 'POST', body: {customerFcmToken: localStorage.getItem('customerFcmToken') || '', items: Object.keys(ST.cart).map(function (id) { return { id: id, qty: ST.cart[id] }; }), coupon: ST.coupon, customer: c, payment: ST.pay, lang: ST.lang } }).then(function (r) {
     ST.busy = false;
     if (r.status === 200) {
       var o = r.json.order; ST.orders.unshift(o.id); sset('shop-orders', ST.orders.slice(0, 50)); ST.cart = {}; saveCart(); ST.coupon = ''; sset('shop-coupon', ''); ST.priced = null;
