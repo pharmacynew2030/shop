@@ -350,7 +350,8 @@ try {
     confirmed: 'تم التأكيد من قبل المتجر',
     shipped: 'طلبك في الطريق',
     delivered: 'تم التسليم بنجاح - شكراً لك',
-    cancelled: 'تم إلغاء طلبك'
+    cancelled: 'تم إلغاء طلبك',
+   canceled: 'تم إلغاء طلبك',
   };
   const msg = msgs[b.status];
   if (msg && o.customerToken && globalThis.__fcm) {
