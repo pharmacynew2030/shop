@@ -217,6 +217,12 @@ function saveLocs(list){
   if(list.length){ ST.cust.lat = list[0].lat; ST.cust.lng = list[0].lng; ST.cust.address = list[0].name; }
   if(typeof saveCust === 'function') saveCust();
   localStorage.setItem('shop-locs', JSON.stringify(list));
+  try{
+    var acc = JSON.parse(localStorage.getItem('q_account')||'{}');
+    if(acc && (acc.email || acc.phone)){
+      api('/api/customer/update', {method:'POST', body:{email:acc.email, phone:acc.phone, password:acc.pass, name:acc.name, city:acc.city, address:acc.addr, locations:list}}).catch(function(){});
+    }
+  }catch(e){}
 }
  function addNewLoc(){
   var _name = prompt('اسم اللوكيشن؟ مثال: المنزل / العمل');
