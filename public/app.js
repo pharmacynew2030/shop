@@ -24,8 +24,7 @@
     const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
 await navigator.serviceWorker.ready;
 const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });      if (token) localStorage.setItem('customerFcmToken', token);
-alert('تم تفعيل إشعارات الطلب ✅');
-}catch(e){ alert('فشل الإشعارات: ' + e.message); }  }
+}catch(e){ console.log('فشل الإشعارات: ' + e.message); } }
 window.addEventListener('load', async () => {
     if ('serviceWorker' in navigator) {
       await navigator.serviceWorker.ready;
