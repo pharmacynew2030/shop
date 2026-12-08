@@ -341,6 +341,26 @@ payment: { method, status: method === 'cash' ? 'pending' : 'awaiting', provider:
             if (b.status !== 'cancelled' && o.status === 'cancelled') return send(res, 400, { error: 'cancelled' });
             if (b.status === 'delivered' && o.payment.method === 'cash') { o.payment.status = 'paid'; o.payment.paidAt = now; }
             o.status = b.status;
+             // --- إشعار الكاستومر ---
+try {
+  const msgs = {
+    pending_payment: 'طلبك بانتظار الدفع',
+    new: 'تم الاستلام من قبل المتجر',
+    confirmed: 'تم التأكيد من قبل المتجر',
+    shipped: 'طلبك في الطريق',
+    delivered: 'تم التسليم بنجاح - شكراً لك',
+    cancelled: 'تم إلغاء طلبك'
+  };
+  const msg = msgs[b.status];
+  if (msg && o.customerToken && globalThis.__fcm) {
+    const { messaging } = globalThis.__fcm;
+    await messaging().send({
+      token: o.customerToken,
+      notification: { title: 'طلبك رقم #' + o.no, body: msg + ' - طلبك رقم #' + o.no },
+      webpush: { notification: { icon: '/icon-192.png', sound: '/notification.mp3' } }
+    });
+  }
+} catch(e) { console.log('customer notify fail', e.message); }
           }
           if (b.paymentStatus && ['pending', 'awaiting', 'paid', 'failed', 'refunded'].includes(b.paymentStatus)) o.payment.status = b.paymentStatus;
           save(); return send(res, 200, { order: o });
