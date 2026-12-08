@@ -293,8 +293,8 @@ customer: { name: str(c.name, 80), phone, city: str(c.city, 60), address: str(c.
       if (!okToken(tok)) return send(res, 401, { error: 'denied' });
       const parts = p.split('/').slice(3), coll = parts[0], id = parts[1] ? decodeURIComponent(parts[1]) : '';
       if (coll === 'stats' && req.method === 'GET') {
-        const paid = db.orders.filter(o => o.status !== 'cancelled' && o.payment.status !== 'failed');
-        return send(res, 200, { orders: db.orders.length, newOrders: db.orders.filter(o => o.status === 'new').length, revenue: Math.round(paid.reduce((a, o) => a + o.totals.total, 0) * 100) / 100, products: db.products.length, lowStock: db.products.filter(x => x.stock <= 5).length });
+        const paid = db.orders.filter(o => o.status !== 'cancelled' && o.payment?.status !== 'failed');
+        return send(res, 200, { orders: db.orders.length, newOrders: db.orders.filter(o => o?.status === 'new').length, revenue: Math.round(paid.reduce((a, o) => a + o.totals.total, 0) * 100) / 100, products: db.products.length, lowStock: db.products.filter(x => x.stock <= 5).length });
       }
       if (coll === 'settings') {
         const pc = pay.cfg(db.settings);
