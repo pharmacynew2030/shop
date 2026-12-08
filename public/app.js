@@ -25,7 +25,12 @@
       if (token) localStorage.setItem('customerFcmToken', token);
 alert('تم تفعيل إشعارات الطلب ✅');
 }catch(e){ alert('فشل الإشعارات: ' + e.message); }  }
-if (document.readyState === 'complete') { initCustomerToken(); } else { window.addEventListener('load', initCustomerToken); }})();
+window.addEventListener('load', async () => {
+    if ('serviceWorker' in navigator) {
+      await navigator.serviceWorker.ready;
+    }
+    initCustomerToken();
+  }); }})();
 /* Store app: browse, favourites, cart with offers and coupons, checkout (cash / Visa / mada), English and Arabic. */
 (function () {
 'use strict';
