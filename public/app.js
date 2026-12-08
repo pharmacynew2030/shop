@@ -24,10 +24,8 @@
       const token = await messaging.getToken({ vapidKey: VAPID_KEY });
       if (token) localStorage.setItem('customerFcmToken', token);
 alert('تم تفعيل إشعارات الطلب ✅');
-    }catch(e){ console.log('customer token fail', e.message); }
-  }
-  window.addEventListener('load', initCustomerToken);
-})();
+}catch(e){ alert('فشل الإشعارات: ' + e.message); }  }
+if (document.readyState === 'complete') { initCustomerToken(); } else { window.addEventListener('load', initCustomerToken); }})();
 /* Store app: browse, favourites, cart with offers and coupons, checkout (cash / Visa / mada), English and Arabic. */
 (function () {
 'use strict';
