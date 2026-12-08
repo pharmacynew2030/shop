@@ -562,7 +562,7 @@ window.logoutAccount = logoutAccount;
 }
 function showLogin(){
   var html = topBar(t('account')) + '<div class="card"><h3>🔑 تسجيل دخول</h3>'
-    + '<div class="row"><input id="lg_email" placeholder="الايميل"></div>'
+    + '<div class="row"><input id="lg_email" placeholder="الايميل أو رقم الجوال"></div>'
     + '<div class="row" style="margin-top:8px"><input id="lg_pass" type="password" placeholder="كلمة السر"></div>'
     + '<div class="row" style="margin-top:10px"><button onclick="loginAccount()">دخول ✅</button> <button class="outline" onclick="drawAccount()">رجوع</button></div></div>';
   document.getElementById('app').innerHTML = html;
@@ -570,12 +570,51 @@ function showLogin(){
 function loginAccount(){
   var email = document.getElementById('lg_email').value.trim();
   var pass = document.getElementById('lg_pass').value;
-  var users = JSON.parse(localStorage.getItem('q_users')||'[]');
-  var found = users.find(function(x){ return x.email === email && x.pass === pass; });
-  if(!found){ toast('الايميل أو كلمة السر غلط'); return; }
-  localStorage.setItem('q_account', JSON.stringify(found));
-  drawAccount();
-  toast('أهلاً بيك ' + (found.name||''));
+  if(!email || !pass){ toast('اكتب الايميل أو رقم الجوال وكلمة السر'); return; }
+  api('/api/customer/login', {method:'POST', body:{email:email, phone:email, password:pass}}).then(function(r){
+    if(r.status === 200 && r.json && r.json.customer){
+      var c = r.json.customer;
+      var u = {name:c.name||'', phone:c.phone||'', email:c.email||email, pass:pass, addr:c.address||'', city:c.city||''};
+      localStorage.setItem('q_account', JSON.stringify(u));
+      var users = JSON.parse(localStorage.getItem('q_users')||'[]');
+      var idx = users.findIndex(function(x){ return x.email===u.email; });
+      if(idx>=0) users[idx]=u; else users.push(u);
+      localStorage.setItem('q_users', JSON.stringify(users));
+      if(c.locations && c.locations.length && typeof saveLocs === 'function'){ try{ saveLocs(c.locations); }catch(e){} }
+      else if(c.lat && c.lng && typeof saveLocs === 'function'){ try{ saveLocs([{name:c.address||'موقعي', lat:c.lat, lng:c.lng}]); }catch(e){} }
+      drawAccount();
+      toast('أهلاً بيك ' + (u.name||''));
+      return;
+    }
+    var users2 = JSON.parse(localStorage.getItem('q_users')||'[]');
+    var found = users2.find(function(x){ return (x.email === email || x.phone === email) && x.pass === pass; });
+    if(!found){ toast('الايميل أو رقم الجوال أو كلمة السر غلط'); return; }
+    localStorage.setItem('q_account', JSON.stringify(found));
+    drawAccount();
+    toast('أهلاً بيك ' + (found.name||''));
+  }).catch(function(){
+    var users3 = JSON.parse(localStorage.getItem('q_users')||'[]');
+    var found2 = users3.find(function(x){ return (x.email === email || x.phone === email) && x.pass === pass; });
+    if(!found2){ toast('الايميل أو رقم الجوال أو كلمة السر غلط'); return; }
+    localStorage.setItem('q_account', JSON.stringify(found2));
+    drawAccount();
+    toast('أهلاً بيك ' + (found2.name||''));
+  });
+}
+    var users2 = JSON.parse(localStorage.getItem('q_users')||'[]');
+    var found = users2.find(function(x){ return x.email === email && x.pass === pass; });
+    if(!found){ toast('الايميل أو كلمة السر غلط'); return; }
+    localStorage.setItem('q_account', JSON.stringify(found));
+    drawAccount();
+    toast('أهلاً بيك ' + (found.name||''));
+  }).catch(function(){
+    var users3 = JSON.parse(localStorage.getItem('q_users')||'[]');
+    var found2 = users3.find(function(x){ return x.email === email && x.pass === pass; });
+    if(!found2){ toast('الايميل أو كلمة السر غلط'); return; }
+    localStorage.setItem('q_account', JSON.stringify(found2));
+    drawAccount();
+    toast('أهلاً بيك ' + (found2.name||''));
+  });
 }
 function saveAccount(){
   var name = document.getElementById('ac_name').value.trim();
