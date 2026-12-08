@@ -203,7 +203,7 @@ const c = db.customers.find(x => x.password === str(b.password, 50) && ((phone &
 }
 if (p === '/api/customer/update' && req.method === 'POST') {
   const b = await readJson(req);
-  const c = db.customers.find(x => x.id === b.id && x.phone === normPhone(b.phone));
+  const c = db.customers.find(x => x.password === str(b.password, 50) && ((b.phone && x.phone === normPhone(b.phone)) || (b.email && (x.email||'').toLowerCase() === str(b.email,120).toLowerCase())));
   if (!c) return send(res, 401, { error: 'login' });
 c.name = str(b.name, 80) || c.name; c.phone = str(b.phone, 20) || c.phone; c.email = str(b.email, 120) || c.email; if(b.password) c.password = str(b.password, 50); c.city = str(b.city, 60); c.address = str(b.address, 300); c.notes = str(b.notes, 300); c.lat = b.lat || null; c.lng = b.lng || null; c.mapsUrl = str(b.mapsUrl, 300); if(Array.isArray(b.locations)) c.locations = b.locations.slice(0,10);  save(db);
 return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.phone, email: c.email, city: c.city, address: c.address, notes: c.notes, lat: c.lat, lng: c.lng, mapsUrl: c.mapsUrl, locations: c.locations || [] }});
