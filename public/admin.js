@@ -227,7 +227,13 @@ document.addEventListener('submit', function (ev) {
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'pw') { ev.preventDefault(); document.querySelector('[data-act=login]').click(); } });
 draw();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(function () {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){
+      if (r.active && r.active.scriptURL.indexOf('admin-sw.js') !== -1) { r.unregister(); }
+    });
+  }).catch(function(){});
+}
 })();
 // ===== Notifications =====
 const notifBtn = document.getElementById('notifBtn');
@@ -242,8 +248,11 @@ if (notifBtn) {
         notifStatus.textContent = 'تم رفض الإذن';
         return;
       }
-const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-   const token = await messaging.getToken({
+let registration = await navigator.serviceWorker.getRegistration('/');
+if (!registration || !registration.active || registration.active.scriptURL.indexOf('firebase-messaging-sw.js') === -1) {
+  registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+}
+      const token = await messaging.getToken({
 vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuHl3oxuGUDpQ613loVsk',
      serviceWorkerRegistration: registration
 });
