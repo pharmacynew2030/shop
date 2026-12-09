@@ -318,15 +318,16 @@ payment: { method, status: method === 'cash' ? 'pending' : 'awaiting', provider:
         save(); return send(res, 200, { ok: true });
       }
       if (coll === 'icon') {
-        if (req.method === 'DELETE') { try { fs.unlinkSync(ICONF); } catch (e) {} db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true }); }
-        if (req.method === 'POST') {
-          const b = await readJson(req).catch(() => ({})), m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.data || ''));
-          if (!m) return send(res, 400, { error: 'png' });
-          const buf = Buffer.from(m[1], 'base64');
-          if (buf.length > 10e6 || buf.length < 100 ) return send(res, 400, { error: 'png' });
-                  fs.writeFileSync(ICONF, buf); db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true, size: buf.length });
-        }
-      }
+  if (req.method === 'DELETE') { try { fs.unlinkSync(ICONF); } catch (e) {} delete db.settings.iconData; db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true }); }
+  if (req.method === 'POST') {
+    const b = await readJson(req).catch(() => ({})), m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.data || '').replace(/\s/g, ''));
+    if (!m) return send(res, 400, { error: 'png' });
+    const buf = Buffer.from(m[1], 'base64');
+    if (buf.length > 10e6 || buf.length < 100) return send(res, 400, { error: 'png' });
+    try { fs.writeFileSync(ICONF, buf); } catch (e) {}
+    db.settings.iconData = b.data; db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true, size: buf.length });
+  }
+}
       if (coll === 'reset-catalog' && req.method === 'POST') {
         const c = seedData.catalog(); db.categories = c.categories; db.labels = c.labels; db.products = c.products; db.promotions = c.promotions; db.coupons = c.coupons; save(); return send(res, 200, { ok: true });
       }
