@@ -233,8 +233,7 @@ return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.p
       if (str(c.name, 80).length < 2) return send(res, 400, { error: 'name' });
      if (str(c.city, 60).length < 2) return send(res, 400, { error: 'city' });
       if (str(c.address, 300).length < 4) return send(res, 400, { error: 'address' });
-      if (!['cash', 'visa', 'mada'].includes(method) || !s['pay' + method[0].toUpperCase() + method.slice(1)]) return send(res, 400, { error: 'payment' });
-      const priced = priceCart(db, Array.isArray(b.items) ? b.items.slice(0, 60) : [], b.coupon, now);
+       if (!['cash', 'visa', 'mada', 'network'].includes(method) || !s['pay' + method[0].toUpperCase() + method.slice(1)]) return send(res, 400, { error: 'payment' });      const priced = priceCart(db, Array.isArray(b.items) ? b.items.slice(0, 60) : [], b.coupon, now);
       if (!priced.lines.length || priced.lines.some(l => l.unavailable || l.limited)) return send(res, 409, { error: 'stock', priced });
       if (priced.coupon && priced.coupon.status !== 'ok') return send(res, 409, { error: 'coupon', priced });
       const items = priced.lines.map(l => { const pr = db.products.find(x => x.id === l.id); return { id: l.id, name: pr.name, qty: l.qty, unit: l.unit, total: l.total, saved: l.saved, promo: l.promo ? l.promo.label : null, free: l.promo ? l.promo.free : 0 }; });
