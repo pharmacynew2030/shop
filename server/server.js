@@ -422,6 +422,10 @@ function clean(coll, b) {
     if (b.used !== undefined) it.used = Math.max(0, Math.floor(num(b.used)));
     if (b.type === 'percent' && !(it.value > 0 && it.value <= 100)) return { error: 'value' };
     if (b.type === 'amount' && !(it.value > 0)) return { error: 'value' };
+          // جديد: كوبوناتي - لمين الكوبون؟
+it.audience = b.audience === 'specific' ? 'specific' : 'all';
+it.assignedPhone = it.audience === 'specific' ? String(b.assignedPhone||'').replace(/\D/g,'').slice(-10) : '';
+it.assignedEmail = it.audience === 'specific' ? String(b.assignedEmail||'').toLowerCase().trim() : '';
     return { item: it };
   }
   return { error: 'type' };
