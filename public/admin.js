@@ -206,7 +206,7 @@ document.addEventListener('click', function (ev) {
 });
 document.addEventListener('change', function (ev) {
   var el = ev.target;
-  if (el.id === 'iconf' && el.files && el.files[0]) { var fl = el.files[0], rd = new FileReader(); rd.onload = function () { api('POST', 'icon', { data: rd.result }).then(function (r) { toast(r.ok ? t('saved') : t('iconBad')); if (r.ok) draw(); }); }; rd.readAsDataURL(fl); return; }
+ if (el.id === 'iconf' && el.files && el.files[0]) { var fl = el.files[0], rd = new FileReader(); rd.onload = function () { var img = new Image(); img.onload = function () { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 512, 512); var s = Math.min(512 / img.width, 512 / img.height), w = img.width * s, h = img.height * s; cx.drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h); api('POST', 'icon', { data: cv.toDataURL('image/png') }).then(function (r) { toast(r.ok ? t('saved') : t('iconBad')); if (r.ok) draw(); }); }; img.src = rd.result; }; rd.readAsDataURL(fl); return; }
   if (!el.hasAttribute('data-order')) return;
   var b = {}; b[el.getAttribute('data-f')] = el.value; api('PATCH', 'orders/' + el.getAttribute('data-order'), b).then(function (r) { toast(r.ok ? t('saved') : t('err') + (r.json.error || '')); drawOrders(); });
 });
