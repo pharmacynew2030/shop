@@ -257,8 +257,9 @@ payment: { method, status: (method === 'cash' || method === 'network') ? 'pendin
     if (tokens.length) {
       await globalThis.__fcm.messaging().sendEachForMulticast({
         tokens,
+         data: { url: '/admin' },
         notification: { title: 'أوردر جديد 🔥', body: 'أوردر #' + order.no + ' من ' + (order.customer?.name || '') },
-        webpush: { notification: { icon: '/icon-192.png' } }
+        webpush: { notification: { icon: '/icon-192.png' }, fcm_options: { link: '/admin' } }
       });
     }
   }
