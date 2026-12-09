@@ -97,6 +97,20 @@ const normPhone = (p) => String(p||'').replace(/[\s\-\(\)]/g,'');
 const validPhone = (p) => { var d = String(p||'').replace(/\D/g,''); return d.length >= 7 && d.length <= 15; }
 const bil = (o, max = 200) => ({ en: str(o && o.en, max), ar: str(o && o.ar, max) });
 const num = (v, d = 0) => { v = Number(v); return Number.isFinite(v) ? v : d; };
+// المسافة بالكيلو بين نقطتين - Haversine
+function distKm(lat1, lng1, lat2, lng2) {
+  var R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function validZone(z) {
+  if (!z || typeof z !== 'object') return null;
+  var lat = num(z.lat, NaN), lng = num(z.lng, NaN), r = num(z.radiusKm, NaN);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) return null;
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) return null;
+  if (!Number.isFinite(r) || r < 0.1 || r > 100) return null;
+  return { lat: lat, lng: lng, radiusKm: r };
+}
 const hits = new Map();
 function limited(ip, key, max, win) { const k = ip + key, now = Date.now(), a = (hits.get(k) || []).filter(t => now - t < win); a.push(now); hits.set(k, a); return a.length > max; }
 setInterval(() => { const now = Date.now(); hits.forEach((a, k) => { if (!a.some(t => now - t < 3600e3)) hits.delete(k); }); }, 600e3).unref();
