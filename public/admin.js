@@ -129,7 +129,9 @@ function drawCoupons() {
     if (editing && editing.coll === 'coupons') {
       var c = editing.item || { type: 'percent', active: true }, isNew = !editing.item;
       shell(formWrap(isNew ? t('add') : t('edit'), (isNew ? f(t('code'), 'code', '') : '<input type="hidden" name="code" value="' + e(c.code) + '"><b>' + e(c.code) + '</b>') + sel(t('ctype'), 'type', c.type, [['percent', t('percent')], ['amount', t('amount')], ['free_shipping', t('free_shipping')]]) + '<div class="two">' + f(t('value') + ' (% / SAR)', 'value', c.value, 'number', 'step="0.01"') + f(t('minOrder'), 'minOrder', c.minOrder || 0, 'number', 'step="0.01"') + '</div>' +
-        '<div class="two">' + f(t('maxDiscount'), 'maxDiscount', c.maxDiscount || 0, 'number', 'step="0.01"') + f(t('limit'), 'limit', c.limit || 0, 'number', 'min="0"') + '</div><div class="two">' + f(t('start'), 'start', c.start, 'date') + f(t('end'), 'end', c.end, 'date') + '</div>' + chk(t('active'), 'active', c.active !== false)));
+        '<div class="two">' + f(t('maxDiscount'), 'maxDiscount', c.maxDiscount || 0, 'number', 'step="0.01"') + f(t('limit'), 'limit', c.limit || 0, 'number', 'min="0"') + '</div><div class="two">' + f(t('start'), 'start', c.start, 'date') + f(t('end'), 'end', c.end, 'date') + '</div>' + chk(t('active'), 'active', c.active !== false) +
+  sel(t('audience'), 'audience', c.audience || 'all', [['all', t('forAll')], ['specific', t('forOne')]]) +
+  '<div class="two">' + f(t('assignedPhone'), 'assignedPhone', c.assignedPhone || '', 'tel') + f(t('assignedEmail'), 'assignedEmail', c.assignedEmail || '', 'email') + '</div>'));
       return;
     }
     shell('<div class="row" style="margin-bottom:10px"><div class="sp"></div><button data-act="new" data-coll="coupons">+ ' + t('add') + '</button></div>' + (coupons.length ? '<div style="overflow-x:auto"><table class="t"><tr><th>' + t('code') + '</th><th>' + t('ctype') + '</th><th>' + t('value') + '</th><th>' + t('used') + '</th><th>' + t('end') + '</th><th></th></tr>' + coupons.map(function (c) {
