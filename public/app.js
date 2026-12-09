@@ -264,6 +264,14 @@ function getMyLocs(){
   return [];
 }
 function saveLocs(list){
+  var s = ST.settings || {};
+if (list && list.length && s.lat && s.lng && s.radius) {
+  var la = list[0].lat, ln = list[0].lng;
+  var R = 6371, dLat = (s.lat - la) * Math.PI / 180, dLng = (s.lng - ln) * Math.PI / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(la * Math.PI/180) * Math.cos(s.lat * Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+  var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  if (d > Number(s.radius)) { alert(t('noDelivery')); return; }
+}
   if(!ST.cust) ST.cust = {};
   ST.cust.locations = list;
   if(list.length){ ST.cust.lat = list[0].lat; ST.cust.lng = list[0].lng; ST.cust.address = list[0].name; }
