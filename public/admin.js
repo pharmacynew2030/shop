@@ -185,6 +185,30 @@ function drawSettings() {
       '<div class="card"><h3 style="margin-top:0">' + t('adminPw') + '</h3>' + f(t('newPw'), 'newPassword', '', 'password', 'autocomplete="new-password"') + '</div><button type="submit" style="width:100%;font-size:17px;padding:14px">' + t('save') + '</button></form>' +
       '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">' + t('appIcon') + '</h3><img class="prev" id="iprev" src="/icons/app-192.png?v=' + (s.iconVer || 0) + '" alt=""><input id="iconf" type="file" accept="image/*" style="width:auto"><div class="row" style="margin-top:8px"><button class="outline sm" data-act="rmicon">' + t('removeIcon') + '</button></div><p class="mu">' + t('iconNote') + '</p></div>' +
       '<div class="card"><button class="outline" data-act="resetcat">' + t('resetCat') + '</button></div>');
+    initZoneMap();
+  });
+}
+  function initZoneMap() {
+  var mapEl = document.getElementById('zoneMap'); if (!mapEl) return;
+  var latEl = document.getElementById('deliveryZoneLat'), lngEl = document.getElementById('deliveryZoneLng'), radEl = document.getElementById('deliveryZoneRadius');
+  function loadLeaflet(cb) {
+    if (window.L) return cb();
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = cb; document.head.appendChild(s);
+  }
+  loadLeaflet(function () {
+    var lat = parseFloat(latEl.value) || 26.5, lng = parseFloat(lngEl.value) || 44.0, rad = parseFloat(radEl.value) || 5;
+    var map = L.map(mapEl).setView([lat, lng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+    var circle = L.circle([lat, lng], { radius: rad * 1000, color: '#e11d48', fillOpacity: 0.12 }).addTo(map);
+    function setPos(la, ln) { latEl.value = la.toFixed(6); lngEl.value = ln.toFixed(6); marker.setLatLng([la, ln]); circle.setLatLng([la, ln]); }
+    map.on('click', function (e) { setPos(e.latlng.lat, e.latlng.lng); });
+    marker.on('dragend', function () { var p = marker.getLatLng(); setPos(p.lat, p.lng); });
+    radEl.addEventListener('input', function () { circle.setRadius((parseFloat(radEl.value) || 0) * 1000); });
+    var gpsBtn = document.getElementById('gpsBtn'); if (gpsBtn) gpsBtn.onclick = function () { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { map.setView([p.coords.latitude, p.coords.longitude], 15); setPos(p.coords.latitude, p.coords.longitude); }); };
+    var pickBtn = document.getElementById('pickBtn'); if (pickBtn) pickBtn.onclick = function () { mapEl.scrollIntoView({ behavior: 'smooth' }); };
+    setTimeout(function () { map.invalidateSize(); }, 100);
   });
 }
 /* ---- events ---- */
