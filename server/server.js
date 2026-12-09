@@ -241,7 +241,7 @@ return send(res, 200, { ok: true, customer: { id: c.id, name: c.name, phone: c.p
         totals: { subtotal: priced.subtotal, promoDiscount: priced.promoDiscount, couponDiscount: priced.couponDiscount, shipping: priced.shipping, vat: priced.vat, total: priced.total },
 customer: { name: str(c.name, 80), phone, city: str(c.city, 60), address: str(c.address, 300), notes: str(c.notes, 300), lat: b.lat || c.lat || null, lng: b.lng || c.lng || null, mapsUrl: str(b.mapsUrl || b.locLink || c.mapsUrl || c.locLink || c.location || '', 300), locName: str(b.locName || c.locName || '', 80), locLink: str(b.locLink || b.mapsUrl || c.locLink || c.mapsUrl || '', 300) }, 
   customerToken: str(b.customerFcmToken || b.fcmToken || '', 500),                   
-payment: { method, status: method === 'cash' ? 'pending' : 'awaiting', provider: '', network: '', last4: '', ref: '', paidAt: null }};      items.forEach(i => { db.products.find(x => x.id === i.id).stock -= i.qty; });
+payment: { method, status: (method === 'cash' || method === 'network') ? 'pending' : 'awaiting', provider: '', network: '', last4: '', ref: '', paidAt: null }};      items.forEach(i => { db.products.find(x => x.id === i.id).stock -= i.qty; });
       if (order.coupon) { const cp = db.coupons.find(x => x.code.toLowerCase() === order.coupon.toLowerCase()); if (cp) cp.used = (cp.used || 0) + 1; }
       db.orders.push(order);
       let payInfo = { type: 'none' };
