@@ -347,6 +347,7 @@ c.loc = c.locLink; c.location = c.locLink;
   if ((c.name || '').trim().length < 2) E.name = t('e_name');
   if (!/^\+?\d{7,15}$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');  if ((c.city || '').trim().length < 2) E.city = t('e_city');
   if ((c.address || '').trim().length < 4) E.address = t('e_address');
+   var _z = (ST.set||{}).deliveryZone || {}; if (_z.lat && _z.lng && _z.radiusKm && c.lat && c.lng) { var _R=6371, _dLa=(c.lat-_z.lat)*Math.PI/180, _dLn=(c.lng-_z.lng)*Math.PI/180, _a=Math.sin(_dLa/2)*Math.sin(_dLa/2)+Math.cos(_z.lat*Math.PI/180)*Math.cos(c.lat*Math.PI/180)*Math.sin(_dLn/2)*Math.sin(_dLn/2); var _d=_R*2*Math.atan2(Math.sqrt(_a), Math.sqrt(1-_a)); if (_d > _z.radiusKm) { alert(t('noDelivery')); return; } }
   if (Object.keys(E).length) { drawCheckout(); var first = $('.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
   ST.busy = true; drawCheckout();
   api('/api/orders', { method: 'POST', body: {customerFcmToken: localStorage.getItem('customerFcmToken') || '', items: Object.keys(ST.cart).map(function (id) { return { id: id, qty: ST.cart[id] }; }), coupon: ST.coupon, customer: c, payment: ST.pay, lang: ST.lang } }).then(function (r) {
