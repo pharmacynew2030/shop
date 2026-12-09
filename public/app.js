@@ -142,7 +142,8 @@ function render() {
   else if (r.v === 'checkout') drawCheckout();
   else if (r.v === 'orders') drawOrders();
   else if (r.v === 'order') drawOrder(r.id);
-   else if (r.v === 'account') drawAccount();
+  else if (r.v === 'coupons') drawMyCoupons();
+  else if (r.v === 'account') drawAccount();
   else drawHome();
 }
 function topBar(title) { return '<div class="top"><h1>' + e(title) + '</h1><button class="lang" data-act="lang">' + t('lang') + '</button></div>'; }
