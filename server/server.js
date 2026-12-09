@@ -181,7 +181,25 @@ const server = http.createServer(async (req, res) => {
       const b = await readJson(req);
       return send(res, 200, priceCart(db, Array.isArray(b.items) ? b.items.slice(0, 60) : [], b.coupon, now));
     }
-    if (p === '/api/customer/register' && req.method === 'POST') {
+  if (p === '/api/customer/coupons' && req.method === 'GET') {
+  const phone = normPhone(u.searchParams.get('phone') || '');
+  const email = String(u.searchParams.get('email')||'').toLowerCase().trim();
+  const now2 = Date.now();
+  const list = db.coupons.filter(c => {
+    if (c.active === false) return false;
+    if (c.start && new Date(c.start).getTime() > now2) return false;
+    if (c.end && new Date(c.end).getTime() < now2) return false;
+    if (c.limit && (c.used||0) >= c.limit) return false;
+    if (c.audience === 'specific') {
+      if (c.assignedPhone && c.assignedPhone !== phone) return false;
+      if (!c.assignedPhone && c.assignedEmail && c.assignedEmail !== email) return false;
+      if (!c.assignedPhone && !c.assignedEmail) return false;
+    }
+    return true;
+  });
+  return send(res, 200, { coupons: list });
+}
+     if (p === '/api/customer/register' && req.method === 'POST') {
   const b = await readJson(req);
   const phone = normPhone(b.phone);
 if (!validPhone(phone)) return send(res, 400, { error: 'phone' });
