@@ -456,6 +456,7 @@ document.addEventListener('click', function (ev) {
   if (act === 'fav') { ev.stopPropagation(); toggleFav(id); return; }
   if (act === 'back') { if (history.length > 1) history.back(); else go('#/'); return; }
   if (act === 'coupon') { ST.coupon = ($('#cc').value || '').trim(); sset('shop-coupon', ST.coupon); reprice(function () { drawCart(); chrome(); }); return; }
+  if (act === 'usecoupon') { var code = el.getAttribute('data-id') || ''; ST.coupon = code; sset('shop-coupon', code); ST.cmsg = t('couponApplied'); go('#/cart'); return; }
   if (act === 'nocoupon') { ST.coupon = ''; sset('shop-coupon', ''); reprice(function () { drawCart(); chrome(); }); return; }
   if (act === 'retry') { render(); return; }
   if (act === 'install') { if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; drawHome(); }); } return; }
