@@ -245,8 +245,8 @@ payment: { method, status: (method === 'cash' || method === 'network') ? 'pendin
       if (order.coupon) { const cp = db.coupons.find(x => x.code.toLowerCase() === order.coupon.toLowerCase()); if (cp) cp.used = (cp.used || 0) + 1; }
       db.orders.push(order);
       let payInfo = { type: 'none' };
-      if (method !== 'cash') {
-        try { const r = await pay.createCardPayment(order, host, db.settings); order.payment.provider = r.provider; order.payment.ref = r.ref; payInfo = { type: 'redirect', url: r.url }; }
+     if (method !== 'cash' && method !== 'network') {
+  try { const r = await pay.createCardPayment(order, host, db.settings); order.payment.provider = r.provider; order.payment.ref = r.ref; payInfo = { type: 'redirect', url: r.url }; }
         catch (e) { console.error('payment create failed:', e.message); order.status = 'cancelled'; order.payment.status = 'failed'; restock(order); save(); return send(res, 502, { error: 'gateway' }); }
       }
       save();
