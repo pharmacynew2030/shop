@@ -103,7 +103,7 @@ setInterval(() => { const now = Date.now(); hits.forEach((a, k) => { if (!a.some
 const ipOf = req => (process.env.TRUST_PROXY ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '') || req.socket.remoteAddress || '';
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
 function readBody(req, limit = 2e5) { return new Promise((ok, no) => { let n = 0; const b = []; req.on('data', c => { n += c.length; if (n > limit) { no(new Error('too big')); req.destroy(); } else b.push(c); }); req.on('end', () => ok(Buffer.concat(b).toString())); req.on('error', no); }); }
-const readJson = async req => { try { return JSON.parse(await readBody(req, 2e6) || '{}'); } catch (e) { throw Object.assign(new Error('bad json'), { code: 400 }); } };
+const readJson = async req => { try { return JSON.parse(await readBody(req, 10e6) || '{}'); } catch (e) { throw Object.assign(new Error('bad json'), { code: 400 }); } };
 const catOf = id => db.categories.find(c => c.id === id);
 function pubProduct(p, now) {
   return { id: p.id, cat: p.cat, icon: p.icon || '', image: p.image || '', price: p.price, stock: p.stock, name: p.name, desc: p.desc, details: p.details || [], labels: p.labels || [], sku: p.sku || '', brand: p.brand || { en: '', ar: '' }, offer: productOffer(db, p, now) };
