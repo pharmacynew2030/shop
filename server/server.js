@@ -401,7 +401,7 @@ function clean(coll, b) {
   if (coll === 'products') {
     const name = bil(b.name, 120); if (!name.en && !name.ar) return { error: 'name' }; if (!(num(b.price, -1) >= 0)) return { error: 'price' };
     const id = slug(b.id) || ('p-' + rid(6).toLowerCase());
-    return { item: { id, cat: str(b.cat, 40), icon: str(b.icon, 8), image: /^https:\/\//.test(String(b.image || '')) ? str(b.image, 500) : '', price: Math.round(num(b.price) * 100) / 100, stock: Math.max(0, Math.floor(num(b.stock))), sku: str(b.sku, 40), brand: bil(b.brand, 60),
+    return { item: { id, cat: str(b.cat, 40), icon: str(b.icon, 8),image: /^(https:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/.test(String(b.image || '')) ? str(b.image, 2000000) : '', price: Math.round(num(b.price) * 100) / 100, stock: Math.max(0, Math.floor(num(b.stock))), sku: str(b.sku, 40), brand: bil(b.brand, 60),
       name, desc: bil(b.desc, 1500), labels: (Array.isArray(b.labels) ? b.labels : []).map(x => str(x, 40)).filter(x => db.labels.some(l => l.id === x)).slice(0, 12), details: (Array.isArray(b.details) ? b.details : []).slice(0, 20).map(d => ({ k: bil(d.k, 60), v: bil(d.v, 120) })).filter(d => d.k.en || d.k.ar), active: b.active !== false, createdAt: Date.now() } };
   }
   if (coll === 'categories') { const name = bil(b.name, 60); const id = slug(b.id) || slug(name.en) || ('c-' + rid(4).toLowerCase()); if (!name.en && !name.ar) return { error: 'name' }; return { item: { id, name, icon: str(b.icon, 8), sort: Number.isFinite(Number(b.sort)) && String(b.sort) !== '' ? Number(b.sort) : db.categories.length + 1 } }; }
