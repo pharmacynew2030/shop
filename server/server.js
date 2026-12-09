@@ -133,8 +133,7 @@ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.g
 function serveStatic(req, res, p) {
   const hdr = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
   if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' }, hdr)); return res.end(JSON.stringify(manifest(p === '/admin.webmanifest'))); }
-  if ((p === '/icons/app-192.png' || p === '/icons/app-512.png') && hasIcon()) { return fs.readFile(ICONF, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, Object.assign({ 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' }, hdr)); res.end(b); }); }
-  if (p === '/icons/app-192.png') p = '/icons/icon-192.png'; else if (p === '/icons/app-512.png') p = '/icons/icon-512.png';
+if ((p === '/icons/app-192.png' || p === '/icons/app-512.png') && (db.settings.iconData || hasIcon())) { let b = null; if (db.settings.iconData) { try { b = Buffer.from(String(db.settings.iconData).split(',')[1] || '', 'base64'); } catch (e) {} } if (!b || !b.length) { try { b = fs.readFileSync(ICONF); } catch (e) {} } if (!b || !b.length) { res.writeHead(404); return res.end(); } res.writeHead(200, Object.assign({ 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' }, hdr)); return res.end(b); }  if (p === '/icons/app-192.png') p = '/icons/icon-192.png'; else if (p === '/icons/app-512.png') p = '/icons/icon-512.png';
   let rel = p === '/' ? 'index.html' : p === '/admin' ? 'admin.html' : p === '/install' ? 'install.html' : decodeURIComponent(p).replace(/^\/+/, '');
   const f = path.normalize(path.join(PUB, rel));
   if (!f.startsWith(PUB + path.sep) && f !== PUB) { res.writeHead(403); return res.end('Forbidden'); }
