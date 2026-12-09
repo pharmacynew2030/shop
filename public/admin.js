@@ -191,6 +191,7 @@ function drawSettings() {
   function initZoneMap() {
   var mapEl = document.getElementById('zoneMap'); if (!mapEl) return;
   var latEl = document.getElementById('deliveryZoneLat'), lngEl = document.getElementById('deliveryZoneLng'), radEl = document.getElementById('deliveryZoneRadius');
+    if(!latEl || !lngEl || !radEl) return;
   function loadLeaflet(cb) {
     if (window.L) return cb();
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
