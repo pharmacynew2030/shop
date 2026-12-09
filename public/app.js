@@ -481,6 +481,13 @@ window.__shop = { ST: ST, t: t, render: render };
     function(position) {
     var lat = position.coords.latitude;
 var lng = position.coords.longitude;
+      var s = ST.settings || {};
+if (s.lat && s.lng && s.radius) {
+  var R = 6371, dLat = (s.lat - lat) * Math.PI / 180, dLng = (s.lng - lng) * Math.PI / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat * Math.PI/180) * Math.cos(s.lat * Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+  var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  if (d > Number(s.radius)) { alert(t('noDelivery')); return; }
+}
 localStorage.setItem('shop-lat', lat);
 localStorage.setItem('shop-lng', lng);
 if (window.ST) { ST.cust = ST.cust || {}; ST.cust.lat = lat; ST.cust.lng = lng; ST.cust.locLink = 'https://maps.google.com/?q=' + lat + ',' + lng; }
