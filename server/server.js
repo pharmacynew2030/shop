@@ -374,8 +374,9 @@ try {
     const { messaging } = globalThis.__fcm;
     await messaging().send({
       token: o.customerToken,
+      data: { url: '/#/orders' }, 
       notification: { title: 'طلبك رقم #' + o.no, body: msg + ' - طلبك رقم #' + o.no },
-      webpush: { notification: { icon: '/icon-192.png', sound: '/notification.mp3' } }
+      webpush: { notification: { icon: '/icon-192.png', sound: '/notification.mp3' }, fcm_options: { link: '/#/orders' } }
     });
   }
 } catch(e) { console.log('customer notify fail', e.message); }
