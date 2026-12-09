@@ -199,6 +199,24 @@ function couponMsg() {
   if (c.status === 'ok') return '<div class="cmsg ok">' + (c.freeShipping ? t('c_ok_ship') : t('c_ok', (c.discount).toFixed(2))) + '</div>';
   return '<div class="cmsg bad">' + t('c_' + c.status, c.min != null ? c.min : '') + '</div>';
 }
+  function myPhoneEmail() {
+  var u = null;
+  try { u = JSON.parse(localStorage.getItem('q_account') || 'null'); } catch (e) { u = null; }
+  return { phone: (u && u.phone) || (ST.cust && ST.cust.phone) || '', email: (u && u.email) || (ST.cust && ST.cust.email) || '' };
+}
+function drawMyCoupons() {
+  var me = myPhoneEmail();
+  $('#app').innerHTML = topBar(t('myCoupons')) + '<div id="cpList"><div class="mu">…</div></div>';
+  api('/api/customer/coupons?phone=' + encodeURIComponent(me.phone) + '&email=' + encodeURIComponent(me.email)).then(function (r) {
+    var list = (r.json && r.json.coupons) || [];
+    if (!list.length) { $('#cpList').innerHTML = '<div class="empty"><div class="e">🎟️</div><p>' + t('noCoupons') + '</p><button data-go="#/">'+ t('start') +'</button></div>'; return; }
+    $('#cpList').innerHTML = list.map(function (c) {
+      var val = c.type === 'free_shipping' ? t('free_shipping') : (c.type === 'percent' ? c.value + '%' : c.value + ' ر.س');
+      var who = c.audience === 'specific' ? '⭐' : '🌍';
+      return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + e(c.code) + '</b> ' + who + '<div style="font-size:18px;font-weight:700;margin-top:4px">' + e(val) + '</div><div class="mu">' + t('minOrder') + ': ' + (c.minOrder || 0) + ' ر.س' + (c.end ? ' · ' + t('end') + ': ' + e(c.end) : '') + '</div></div><button data-act="usecoupon" data-id="' + e(c.code) + '">' + t('useCoupon') + '</button></div></div>';
+    }).join('');
+  }).catch(function () { $('#cpList').innerHTML = '<div class="empty"><p>' + t('netErr') + '</p></div>'; });
+}
 function drawCart() {
   var P = ST.priced, ids = Object.keys(ST.cart);
   if (!ids.length) { $('#app').innerHTML = topBar(t('cart')) + '<div class="empty"><div class="e">🛒</div><p>' + t('emptyCart') + '</p><button data-go="#/">' + t('start') + '</button></div>'; return; }
