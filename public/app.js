@@ -232,7 +232,8 @@ function drawCart() {
       (P.couponDiscount > 0 ? '<div class="g"><span>' + t('couponDisc') + '</span><span>− ' + money(P.couponDiscount) + '</span></div>' : '') + '<div><span>' + t('delivery') + '</span><span>' + (P.shipping > 0 ? money(P.shipping) : t('free')) + '</span></div>' +
       '<div class="t"><span>' + t('total') + '</span><span>' + money(P.total) + '</span></div><div class="mu" style="text-align:end">' + t('vat', moneyT(P.vat)) + '</div>' + (P.toFreeShipping > 0 ? '<div class="promo" style="margin-top:8px">' + t('freeAt', P.toFreeShipping.toFixed(2)) + '</div>' : '') + '</div>';
   } else sum = '<div class="mu">…</div>';
-       (ST.coupon ? '<button class="outline sm" style="margin-top:8px" data-act="nocoupon">' + t('change') + '</button>' : '') + '</div><div class="card">' + sum + '</div>' +
+ $('#app').innerHTML = topBar(t('cart')) + '<div class="card">' + lines + '</div>' + couponMsg() + '<div class="card"><label style="margin-top:0">' + t('coupon') + '</label><div class="row"><input id="cc" value="' + e(ST.coupon || '') + '" placeholder="' + t('couponPh') + '"><button data-act="coupon">' + t('apply') + '</button></div>' +    
+  (ST.coupon ? '<button class="outline sm" style="margin-top:8px" data-act="nocoupon">' + t('change') + '</button>' : '') + '</div><div class="card">' + sum + '</div>' +
     '<button style="width:100%;font-size:18px;padding:16px" data-go="#/checkout"' + (ST.offline ? ' disabled' : '') + '>' + t('checkout') + '</button>';
 }
 function drawCheckout() {
