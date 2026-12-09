@@ -320,13 +320,11 @@ payment: { method, status: method === 'cash' ? 'pending' : 'awaiting', provider:
       if (coll === 'icon') {
         if (req.method === 'DELETE') { try { fs.unlinkSync(ICONF); } catch (e) {} db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true }); }
         if (req.method === 'POST') {
-          const b = await readJson(req).catch(() => ({})), m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.data || ''));
+          const b = await readJson(req).catch(() => ({})), m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.data || ''));
           if (!m) return send(res, 400, { error: 'png' });
           const buf = Buffer.from(m[1], 'base64');
-          if (buf.length > 1.2e6 || buf.length < 100 || buf.slice(0, 8).toString('hex') !== '89504e470d0a1a0a') return send(res, 400, { error: 'png' });
-          const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
-          if (w !== h || w < 192 || w > 1024) return send(res, 400, { error: 'size' });
-          fs.writeFileSync(ICONF, buf); db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true, size: w });
+          if (buf.length > 1.2e6 || buf.length < 100 ) return send(res, 400, { error: 'png' });
+                  fs.writeFileSync(ICONF, buf); db.settings.iconVer = Date.now(); save(); return send(res, 200, { ok: true, size: buf.length });
         }
       }
       if (coll === 'reset-catalog' && req.method === 'POST') {
