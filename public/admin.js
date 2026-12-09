@@ -227,7 +227,7 @@ document.addEventListener('submit', function (ev) {
   if (c === 'categories') b = { id: v('id'), name: { en: v('name_en'), ar: v('name_ar') }, icon: v('icon'), sort: v('sort') };
   if (c === 'labels') b = { id: v('id'), name: { en: v('name_en'), ar: v('name_ar') }, icon: v('icon'), color: v('color') };
   if (c === 'promotions') b = { id: v('id'), type: v('type'), value: v('value'), bundlePrice: v('bundlePrice'), buy: v('buy'), get: v('get'), bundleQty: v('bundleQty'), productIds: vals(form, 'productIds'), categoryIds: vals(form, 'categoryIds'), start: v('start'), end: v('end'), label: { en: v('label_en'), ar: v('label_ar') }, active: form.elements.active.checked };
-  if (c === 'coupons') b = { code: v('code'), type: v('type'), value: v('value'), minOrder: v('minOrder'), maxDiscount: v('maxDiscount'), limit: v('limit'), start: v('start'), end: v('end'), active: form.elements.active.checked };
+  if (c === 'coupons') b = { code: v('code'), type: v('type'), value: v('value'), minOrder: v('minOrder'), maxDiscount: v('maxDiscount'), limit: v('limit'), start: v('start'), end: v('end'), active: form.elements.active.checked, audience: v('audience'), assignedPhone: v('assignedPhone'), assignedEmail: v('assignedEmail') };
   saveItem(c, b, isNew);
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'pw') { ev.preventDefault(); document.querySelector('[data-act=login]').click(); } });
