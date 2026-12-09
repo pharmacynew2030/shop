@@ -215,7 +215,7 @@ document.addEventListener('change', function (ev) {
 document.addEventListener('submit', function (ev) {
   ev.preventDefault(); var form = ev.target;
   if (form.getAttribute('id') === 'sf') {
-    var body = { storeName: { en: val(form, 'sn_en'), ar: val(form, 'sn_ar') }, appName: val(form, 'appName'), shippingFee: val(form, 'shippingFee'), freeShippingOver: val(form, 'freeShippingOver'), payCash: form.elements.payCash.checked, payVisa: form.elements.payVisa.checked, payMada: form.elements.payMada.checked,payNetwork: form.elements.payNetwork.checked, newPassword: val(form, 'newPassword'),
+    var body = { storeName: { en: val(form, 'sn_en'), ar: val(form, 'sn_ar') }, appName: val(form, 'appName'), shippingFee: val(form, 'shippingFee'),deliveryZone: { lat: parseFloat(val(form, 'deliveryZoneLat')) || null, lng: parseFloat(val(form, 'deliveryZoneLng')) || null, radiusKm: parseFloat(val(form, 'deliveryZoneRadius')) || 0 }, freeShippingOver: val(form, 'freeShippingOver'), payCash: form.elements.payCash.checked, payVisa: form.elements.payVisa.checked, payMada: form.elements.payMada.checked,payNetwork: form.elements.payNetwork.checked, newPassword: val(form, 'newPassword'),
       bank: { holder: val(form, 'bk_holder'), bankName: val(form, 'bk_bank'), iban: val(form, 'bk_iban'), swift: val(form, 'bk_swift'), notes: val(form, 'bk_notes') } };
     if (form.elements.paymentProvider) body.paymentProvider = val(form, 'paymentProvider');
     if (form.elements.moyasarKey && val(form, 'moyasarKey').trim()) body.moyasarKey = val(form, 'moyasarKey').trim();
