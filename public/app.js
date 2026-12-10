@@ -358,7 +358,7 @@ function showLocPicker(){
       }
       var _w2 = document.getElementById('locWarn');
       if(_w2) _w2.innerHTML = '<div style="background:#ffe0e0;color:#c00;border:1px solid #c00;border-radius:8px;padding:10px;margin-top:10px;font-weight:bold;text-align:center">⛔ هذا الموقع خارج نطاق التوصيل</div>';
-      if(_btn2){ _btn2.disabled = true; _btn2.style.opacity = '0.5'; }
+      if(_btn2){ _btn2.disabled = false; _btn2.style.opacity = '1'; }
     } else {
       if(_banner) _banner.remove();
       var _w3 = document.getElementById('locWarn');
