@@ -338,7 +338,7 @@ function showLocPicker(){
     var _idx = parseInt((_sel ? _sel.value : 0)||'0');
     localStorage.setItem('selLocIdx', _idx);
     var _chosen = _locs[_idx]; if(!_chosen) return;
-    var _z = (ST.set || {}).deliveryZone || {};
+    var _z = (ST.cfg || {}).deliveryZone || {};
     var _dkm = null;
     if(_z.lat && _z.lng && _z.radiusKm && _chosen.lat && _chosen.lng){
       var _R=6371, _dLa=(_chosen.lat-_z.lat)*Math.PI/180, _dLn=(_chosen.lng-_z.lng)*Math.PI/180;
@@ -377,7 +377,7 @@ if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأو�
 var _sel = document.getElementById('locPick');
 var _chosen = _locs[0];
 if(_locs.length > 1 && _sel){ _chosen = _locs[parseInt(_sel.value) || 0] || _locs[0]; }
-   var _pz = (ST.set || {}).deliveryZone || {};
+   var _pz = (ST.cfg || {}).deliveryZone || {};
 if(_pz.lat && _pz.lng && _pz.radiusKm && _chosen.lat && _chosen.lng){
   var _R2=6371, _dLa2=(_chosen.lat-_pz.lat)*Math.PI/180, _dLn2=(_chosen.lng-_pz.lng)*Math.PI/180;
   var _a2=Math.sin(_dLa2/2)*Math.sin(_dLa2/2)+Math.cos(_pz.lat*Math.PI/180)*Math.cos(_chosen.lat*Math.PI/180)*Math.sin(_dLn2/2)*Math.sin(_dLn2/2);
@@ -392,7 +392,7 @@ c.loc = c.locLink; c.location = c.locLink;
   if ((c.name || '').trim().length < 2) E.name = t('e_name');
   if (!/^\+?\d{7,15}$/.test((c.phone || '').replace(/[\s-]/g, ''))) E.phone = t('e_phone');  if ((c.city || '').trim().length < 2) E.city = t('e_city');
   if ((c.address || '').trim().length < 4) E.address = t('e_address');
-   var _z = (ST.set||{}).deliveryZone || {}; if (_z.lat && _z.lng && _z.radiusKm && c.lat && c.lng) { var _R=6371, _dLa=(c.lat-_z.lat)*Math.PI/180, _dLn=(c.lng-_z.lng)*Math.PI/180, _a=Math.sin(_dLa/2)*Math.sin(_dLa/2)+Math.cos(_z.lat*Math.PI/180)*Math.cos(c.lat*Math.PI/180)*Math.sin(_dLn/2)*Math.sin(_dLn/2); var _d=_R*2*Math.atan2(Math.sqrt(_a), Math.sqrt(1-_a)); if (_d > _z.radiusKm) { alert(t('noDelivery')); return; } }
+   var _z = (ST.cfg||{}).deliveryZone || {}; if (_z.lat && _z.lng && _z.radiusKm && c.lat && c.lng) { var _R=6371, _dLa=(c.lat-_z.lat)*Math.PI/180, _dLn=(c.lng-_z.lng)*Math.PI/180, _a=Math.sin(_dLa/2)*Math.sin(_dLa/2)+Math.cos(_z.lat*Math.PI/180)*Math.cos(c.lat*Math.PI/180)*Math.sin(_dLn/2)*Math.sin(_dLn/2); var _d=_R*2*Math.atan2(Math.sqrt(_a), Math.sqrt(1-_a)); if (_d > _z.radiusKm) { alert(t('noDelivery')); return; } }
   if (Object.keys(E).length) { drawCheckout(); var first = $('.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
   ST.busy = true; drawCheckout();
   api('/api/orders', { method: 'POST', body: {customerFcmToken: localStorage.getItem('customerFcmToken') || '', items: Object.keys(ST.cart).map(function (id) { return { id: id, qty: ST.cart[id] }; }), coupon: ST.coupon, customer: c, payment: ST.pay, lang: ST.lang } }).then(function (r) {
