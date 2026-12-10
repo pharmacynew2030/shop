@@ -200,8 +200,9 @@ function drawSettings() {
   loadLeaflet(function () {
     var lat = parseFloat(latEl.value) || 26.5, lng = parseFloat(lngEl.value) || 44.0, rad = parseFloat(radEl.value) || 5;
     var map = L.map(mapEl).setView([lat, lng], 13);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
-    var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
+var redPin = L.divIcon({ className: '', html: '<div style="width:24px;height:24px;background:#e11d48;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+var marker = L.marker([lat, lng], { draggable: true, icon: redPin }).addTo(map);
     var circle = L.circle([lat, lng], { radius: rad * 1000, color: '#e11d48', fillOpacity: 0.12 }).addTo(map);
     function setPos(la, ln) { latEl.value = la.toFixed(6); lngEl.value = ln.toFixed(6); marker.setLatLng([la, ln]); circle.setLatLng([la, ln]); }
     map.on('click', function (e) { setPos(e.latlng.lat, e.latlng.lng); });
