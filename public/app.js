@@ -263,14 +263,7 @@ function getMyLocs(){
   if(la && ln){ return [{name: c.address || 'موقعي', lat: parseFloat(la), lng: parseFloat(ln)}]; }
   return [];
 }
-function saveLocs(list, checkLoc){
-  var z = (ST.set || {}).deliveryZone || {};
-  if (checkLoc && z.lat && z.lng && z.radiusKm) {
-    var R = 6371, dLat = (z.lat - checkLoc.lat) * Math.PI / 180, dLng = (z.lng - checkLoc.lng) * Math.PI / 180;
-    var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(checkLoc.lat * Math.PI / 180) * Math.cos(z.lat * Math.PI / 180) * Math.sin(dLng/2) * Math.sin(dLng/2);
-    var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    if (d > Number(z.radiusKm)) { alert(t('noDelivery')); return false; }
-  }
+function saveLocs(list){
   if(!ST.cust) ST.cust = {};
   ST.cust.locations = list;
   if(list.length){ ST.cust.lat = list[0].lat; ST.cust.lng = list[0].lng; ST.cust.address = list[0].name; }
