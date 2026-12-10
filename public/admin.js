@@ -194,13 +194,13 @@ function drawSettings() {
     if(!latEl || !lngEl || !radEl) return;
   function loadLeaflet(cb) {
     if (window.L) return cb();
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
-    var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = cb; document.head.appendChild(s);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'leaflet.css'; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = 'leaflet.js'; s.onload = cb; document.head.appendChild(s);
   }
   loadLeaflet(function () {
     var lat = parseFloat(latEl.value) || 26.5, lng = parseFloat(lngEl.value) || 44.0, rad = parseFloat(radEl.value) || 5;
     var map = L.map(mapEl).setView([lat, lng], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
     var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
     var circle = L.circle([lat, lng], { radius: rad * 1000, color: '#e11d48', fillOpacity: 0.12 }).addTo(map);
     function setPos(la, ln) { latEl.value = la.toFixed(6); lngEl.value = ln.toFixed(6); marker.setLatLng([la, ln]); circle.setLatLng([la, ln]); }
