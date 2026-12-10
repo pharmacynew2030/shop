@@ -186,10 +186,21 @@ const server = http.createServer(async (req, res) => {
         pay: { cash: !!s.payCash, visa: !!s.payVisa && cardReady, mada: !!s.payMada && cardReady, network: !!s.payNetwork }, provider: pr.provider });
     }
     if (p === '/api/products' && req.method === 'GET') {
-      sweep();
-      const cats = db.categories.map((c, i) => [c, i]).sort((a, b) => (a[0].sort || 0) - (b[0].sort || 0) || a[1] - b[1]).map(x => x[0]);
-      return send(res, 200, { categories: cats, labels: db.labels, products: db.products.filter(x => x.active !== false).map(x => pubProduct(x, now)) });
-    }
+  sweep();
+  const cats = db.categories.map((c, i) => [c, i]).sort((a, b) => (a[0].sort || 0) - (b[0].sort || 0) || a[1] - b[1]).map(x => x[0]);
+  const all = db.products.filter(x => x.active !== false).map(x => pubProduct(x, now));
+  const page = parseInt(u.searchParams.get('page') || '0', 10);
+  if (!page) return send(res, 200, { categories: cats, labels: db.labels, products: all });
+  const limit = Math.min(50, Math.max(1, parseInt(u.searchParams.get('limit') || '20', 10) || 20));
+  const q = (u.searchParams.get('q') || '').toLowerCase().trim();
+  const cat = u.searchParams.get('cat') || '';
+  let list = all;
+  if (cat) list = list.filter(x => x.cat === cat);
+  if (q) list = list.filter(x => ((x.name && (x.name.ar || '')) + ' ' + (x.name && (x.name.en || ''))).toLowerCase().includes(q));
+  const start = (page - 1) * limit;
+  const items = list.slice(start, start + limit);
+  return send(res, 200, { categories: cats, labels: db.labels, products: items, total: list.length, page, limit, hasMore: start + items.length < list.length });
+}
     if (p === '/api/cart/price' && req.method === 'POST') {
       if (limited(ip, 'price', 120, 60e3)) return send(res, 429, { error: 'rate' });
       const b = await readJson(req);
