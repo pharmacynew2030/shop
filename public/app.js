@@ -329,15 +329,36 @@ function useMyGPS(i){
 function showLocPicker(){
   var _wrap = document.getElementById('locPickWrap');
   if(_wrap) return;
-  var _btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('اتمام الشراء') || (b.textContent||'').includes('تأكيد الاوردر') || (b.textContent||'').includes('تأكيد الطلب'));
+  var _btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent||'').includes('تأكيد الطلب') || (b.textContent||'').includes('تأكيد الاوردر') || (b.textContent||'').includes('تأكيد الطلب'));
   var _locs = getMyLocs();
   var _d = document.createElement('div');
   _d.id = 'locPickWrap';
   _d.style.cssText = 'background:#f8f8f8;border:1px solid #ddd;border-radius:12px;padding:12px;margin:12px 0;';
-  if(!_locs.length){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b><br><span style="color:#c00">مفيش لوكيشن محفوظ. روح حسابي وحدد موقعك الأول.</span>'; }
-  else if(_locs.length === 1){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b> ' + _locs[0].name + ' <span style="color:#0a7">✔ هيتبعت على اللوكيشن ده</span><select id="locPick" style="display:none"><option value="0">0</option></select>'; }
-  else { var _o=''; for(var i=0;i<_locs.length;i++){ _o+='<option value="'+i+'">'+_locs[i].name+'</option>'; } _d.innerHTML = '<b>📍 اختر لوكيشن التوصيل:</b><br><select id="locPick" style="width:100%;padding:10px;border-radius:8px;margin-top:6px;font-size:16px">'+_o+'</select>'; }
+  if(!_locs.length){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b><br><span style="color:#c00">مفيش لوكيشن محفوظ، برجاء اضافة واحد من صفحة الحساب.</span>'; }
+  else if(_locs.length === 1){ _d.innerHTML = '<b>📍 لوكيشن التوصيل:</b> ' + _locs[0].name + ' <span style="color:#0a7">✓ مثبت على اللوكيشن ده</span><select id="locPick" style="display:none"><option value="0">0</option></select><div id="locWarn"></div>'; }
+  else { var _o=""; for(var i=0;i<_locs.length;i++){ _o+='<option value="'+i+'">'+_locs[i].name+'</option>'; } _d.innerHTML = '<b>📍 اختر لوكيشن التوصيل:</b><br><select id="locPick" style="width:100%;padding:10px;border-radius:8px;margin-top:6px;font-size:16px">'+_o+'</select><div id="locWarn"></div>'; }
   if(_btn && _btn.parentNode){ _btn.parentNode.insertBefore(_d, _btn); } else { var _app = document.getElementById('app'); if(_app) _app.appendChild(_d); }
+  var _saved = parseInt(localStorage.getItem('selLocIdx')||'0');
+  var _sel = document.getElementById('locPick');
+  if(_sel && _locs[_saved]) _sel.value = _saved;
+  function checkLoc(){
+    var _idx = parseInt((_sel ? _sel.value : 0)||'0');
+    localStorage.setItem('selLocIdx', _idx);
+    var _chosen = _locs[_idx]; if(!_chosen) return;
+    var _warn = document.getElementById('locWarn');
+    var _z = window.deliveryZone || null;
+    var _dkm = null;
+    try{ if(typeof locDistance === 'function' && _z) _dkm = locDistance(_chosen.lat, _chosen.lng, _z.lat, _z.lng); }catch(e){}
+    if(_z && _dkm !== null && _dkm > _z.radiusKm){
+      if(_warn) _warn.innerHTML = '<div style="background:#ffe0e0;color:#c00;border:1px solid #c00;border-radius:8px;padding:10px;margin-top:10px;font-weight:bold;text-align:center">⛔ هذا الموقع خارج نطاق التوصيل</div>';
+      if(_btn){ _btn.disabled = true; _btn.style.opacity = '0.5'; }
+    } else {
+      if(_warn) _warn.innerHTML = '';
+      if(_btn){ _btn.disabled = false; _btn.style.opacity = '1'; }
+    }
+  }
+  if(_sel) _sel.onchange = checkLoc;
+  checkLoc();
 }
  function placeOrder() {
 var _u = JSON.parse(localStorage.getItem('q_account')||'null');
