@@ -263,15 +263,14 @@ function getMyLocs(){
   if(la && ln){ return [{name: c.address || 'موقعي', lat: parseFloat(la), lng: parseFloat(ln)}]; }
   return [];
 }
-function saveLocs(list){
-  var s = ST.settings || {};
-if (list && list.length && s.lat && s.lng && s.radius) {
-  var la = list[0].lat, ln = list[0].lng;
-  var R = 6371, dLat = (s.lat - la) * Math.PI / 180, dLng = (s.lng - ln) * Math.PI / 180;
-  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(la * Math.PI/180) * Math.cos(s.lat * Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
-  var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  if (d > Number(s.radius)) { alert(t('noDelivery')); return; }
-}
+function saveLocs(list, checkLoc){
+  var z = (ST.set || {}).deliveryZone || {};
+  if (checkLoc && z.lat && z.lng && z.radiusKm) {
+    var R = 6371, dLat = (z.lat - checkLoc.lat) * Math.PI / 180, dLng = (z.lng - checkLoc.lng) * Math.PI / 180;
+    var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(checkLoc.lat * Math.PI / 180) * Math.cos(z.lat * Math.PI / 180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+    var d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    if (d > Number(z.radiusKm)) { alert(t('noDelivery')); return false; }
+  }
   if(!ST.cust) ST.cust = {};
   ST.cust.locations = list;
   if(list.length){ ST.cust.lat = list[0].lat; ST.cust.lng = list[0].lng; ST.cust.address = list[0].name; }
@@ -283,6 +282,7 @@ if (list && list.length && s.lat && s.lng && s.radius) {
       api('/api/customer/update', {method:'POST', body:{email:acc.email, phone:acc.phone, password:acc.pass, name:acc.name, city:acc.city, address:acc.addr, locations:list}}).catch(function(){});
     }
   }catch(e){}
+  return true;
 }
  function addNewLoc(){
   var _name = prompt('اسم اللوكيشن؟ مثال: المنزل / العمل');
