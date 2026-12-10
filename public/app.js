@@ -346,9 +346,17 @@ function showLocPicker(){
     localStorage.setItem('selLocIdx', _idx);
     var _chosen = _locs[_idx]; if(!_chosen) return;
     var _warn = document.getElementById('locWarn');
-    var _z = window.deliveryZone || null;
-    var _dkm = null;
-    try{ if(typeof locDistance === 'function' && _z) _dkm = locDistance(_chosen.lat, _chosen.lng, _z.lat, _z.lng); }catch(e){}
+    var _z = null;
+try{ if(typeof zone !== 'undefined' && zone) _z = zone; else if(window.deliveryZone) _z = window.deliveryZone; else if(window.zone) _z = window.zone; }catch(e){}
+var _dkm = null;
+try{
+  if(_z){
+    if(typeof locDistance === 'function') _dkm = locDistance(_chosen.lat, _chosen.lng, _z.lat, _z.lng);
+    else if(typeof getDistance === 'function') _dkm = getDistance(_chosen.lat, _chosen.lng, _z.lat, _z.lng);
+    else if(typeof calcDistance === 'function') _dkm = calcDistance(_chosen.lat, _chosen.lng, _z.lat, _z.lng);
+    else if(typeof distanceKm === 'function') _dkm = distanceKm(_chosen.lat, _chosen.lng, _z.lat, _z.lng);
+  }
+}catch(e){}
     if(_z && _dkm !== null && _dkm > _z.radiusKm){
       if(_warn) _warn.innerHTML = '<div style="background:#ffe0e0;color:#c00;border:1px solid #c00;border-radius:8px;padding:10px;margin-top:10px;font-weight:bold;text-align:center">⛔ هذا الموقع خارج نطاق التوصيل</div>';
       if(_btn){ _btn.disabled = true; _btn.style.opacity = '0.5'; }
