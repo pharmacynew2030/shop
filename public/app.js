@@ -66,7 +66,7 @@ var L = {};
 function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 var ST = { lang: sget('shop-lang', ''), cart: sget('shop-cart', {}), fav: sget('shop-fav', []), cust: sget('shop-cust', {}), orders: sget('shop-orders', []), coupon: sget('shop-coupon', ''), pay: sget('shop-pay', 'cash'),
-  products: [], cats: [], labels: [], lab: '', cfg: { storeName: { en: 'Store', ar: 'المتجر' }, pay: { cash: true, visa: true, mada: true, network: true }, vatRate: 0.15 }, priced: null, q: '', cat: '', offline: false, cmsg: null, busy: false, errs: {} };
+  products: [], cats: [], labels: [], lab: '', cfg: { storeName: { en: 'Store', ar: 'المتجر' }, pay: { cash: true, visa: true, mada: true, network: true }, vatRate: 0.15 }, priced: null, q: '', cat: '', offline: false, shown: 20, winStart: 0, cmsg: null, busy: false, errs: {} };
 var $ = function (s, r) { return (r || document).querySelector(s); };
 function t(k) { var s = (TX[ST.lang] || TX.en)[k]; if (s == null) s = TX.en[k] || k; for (var i = 1; i < arguments.length; i++) s = s.replace('{' + (i - 1) + '}', arguments[i]); return s; }
 function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
