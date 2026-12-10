@@ -190,7 +190,7 @@ function drawSettings() {
 }
   function initZoneMap() {
   var mapEl = document.getElementById('zoneMap'); if (!mapEl) return;
-  var latEl = document.getElementById('deliveryZoneLat'), lngEl = document.getElementById('deliveryZoneLng'), radEl = document.getElementById('deliveryZoneRadius');
+ var latEl = document.querySelector('[name="deliveryZoneLat"]'), lngEl = document.getElementById('deliveryZoneLng'), radEl = document.querySelector('[name="deliveryZoneRadius"]');
     if(!latEl || !lngEl || !radEl) return;
   function loadLeaflet(cb) {
     if (window.L) return cb();
