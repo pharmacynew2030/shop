@@ -548,14 +548,14 @@ function closeMapPick(){ var w=document.getElementById('mapWrap'); if(w) w.remov
 function addNewLoc(){
   openMapPicker(null, function(name, lat, lng){
     var list = getMyLocs(); list.push({name:name, lat:lat, lng:lng});
-    saveLocs(list); renderAccountLocs(); toast('تمت إضافة '+name);
+    if(!saveLocs(list, {lat:lat, lng:lng})) return; renderAccountLocs(); toast('تمت إضافة '+name);
   });
 }
 function editLoc(i){
   var list = getMyLocs(); var old = list[i];
   openMapPicker(old, function(name, lat, lng){
     list[i] = {name:name, lat:lat, lng:lng};
-    saveLocs(list); renderAccountLocs(); toast('تم التعديل ✅');
+   if(!saveLocs(list, {lat:lat, lng:lng})) return;; renderAccountLocs(); toast('تم التعديل ✅');
   });
 }
 function editAccount(){
