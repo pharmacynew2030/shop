@@ -377,6 +377,13 @@ if(!_locs.length){ alert('لازم تحدد موقعك في حسابي الأو�
 var _sel = document.getElementById('locPick');
 var _chosen = _locs[0];
 if(_locs.length > 1 && _sel){ _chosen = _locs[parseInt(_sel.value) || 0] || _locs[0]; }
+   var _pz = (ST.set || {}).deliveryZone || {};
+if(_pz.lat && _pz.lng && _pz.radiusKm && _chosen.lat && _chosen.lng){
+  var _R2=6371, _dLa2=(_chosen.lat-_pz.lat)*Math.PI/180, _dLn2=(_chosen.lng-_pz.lng)*Math.PI/180;
+  var _a2=Math.sin(_dLa2/2)*Math.sin(_dLa2/2)+Math.cos(_pz.lat*Math.PI/180)*Math.cos(_chosen.lat*Math.PI/180)*Math.sin(_dLn2/2)*Math.sin(_dLn2/2);
+  var _dkm2=_R2*2*Math.atan2(Math.sqrt(_a2), Math.sqrt(1-_a2));
+  if(_dkm2 > Number(_pz.radiusKm)){ alert('⛔ هذا الموقع خارج نطاق التوصيل'); return; }
+}
 
 readForm(); var c = ST.cust, E = {}; ST.errs = E;
 c.lat = _chosen.lat; c.lng = _chosen.lng; c.locName = _chosen.name || '';
