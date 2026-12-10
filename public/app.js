@@ -164,7 +164,7 @@ function listFiltered() {
   var q = ST.q.trim().toLowerCase();
   return ST.products.filter(function (p) { var ln = (p.labels || []).map(labelOf).filter(Boolean).map(function (l) { return l.name.en + ' ' + l.name.ar; }).join(' '); return (!ST.cat || p.cat === ST.cat) && (!ST.lab || (p.labels || []).indexOf(ST.lab) >= 0) && (!q || (bl(p.name) + ' ' + bl(p.desc) + ' ' + (p.sku || '') + ' ' + ln).toLowerCase().indexOf(q) >= 0 || (p.name.en + ' ' + p.name.ar).toLowerCase().indexOf(q) >= 0); });
 }
-function drawGrid() { var g = $('#grid'); if (!g) return; var l = listFiltered(); var show = l.slice(ST.winStart, ST.winStart + ST.shown); g.innerHTML = show.length ? show.map(card).join('') + (ST.winStart + ST.shown < l.length ? '<div id="more" style="grid-column:1/-1;text-align:center;padding:12px;color:#888">... جاري التحميل</div>' : '') : '<div class="empty" style="grid-column:1/-1"><div class="e">🔍</div></div>'; var of = $('#offers'); if (of) drawOffers(); }
+function drawGrid() { var g = $('#grid'); if (!g) return; var l = listFiltered(); var show = l.slice(ST.winStart, ST.winStart + ST.shown); g.innerHTML = show.length ? show.map(card).join('') + (ST.winStart + ST.shown < l.length ? '<div id="more" style="grid-column:1/-1;text-align:center;padding:12px;color:#888">... جاري التحميل</div>' : '') : '<div class="empty" style="grid-column:1/-1"><div class="e">🔍</div></div>'; var of = $('#offers'); if (of) drawOffers();watchMore(); }
 function drawOffers() {
   var of = $('#offers'), all = ST.products.filter(function (p) { return p.offer && !ST.q && !ST.cat && !ST.lab; }), seen = {}, pick = [];
   all.forEach(function (p) { var k = bl(p.offer.label); if (!seen[k] && pick.length < 6) { seen[k] = 1; pick.push(p); } });
@@ -871,4 +871,17 @@ window.pickRegLoc = pickRegLoc;
 window.showRegister = showRegister;
 window.saveAccount = saveAccount;
 window.drawAccount = drawAccount;
+  var moreObs = null;
+function watchMore() {
+  var m = document.getElementById('more'); if (!m) return;
+  if (moreObs) moreObs.disconnect();
+  moreObs = new IntersectionObserver(function(entries) {
+    if (!entries[0].isIntersecting) return;
+    moreObs.disconnect();
+    ST.shown += 20;
+    drawGrid();
+    watchMore();
+  }, { rootMargin: '500px' });
+  moreObs.observe(m);
+}
 })();
