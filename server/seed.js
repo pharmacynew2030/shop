@@ -3,7 +3,7 @@
    The labels on the sample products are only examples: attach a claim (halal, dermatologist tested, ...) only when it is true for your product. */
 const T = (en, ar) => ({ en, ar });
 const D = (ke, ka, ve, va) => ({ k: T(ke, ka), v: T(ve, va) });
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 function catalog() {
   const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const P = (id, cat, icon, price, stock, nameEn, nameAr, descEn, descAr, brandEn, brandAr, labels, details) =>
