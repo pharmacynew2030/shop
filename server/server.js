@@ -42,19 +42,7 @@ function loadDb() {
 sync.restore();
 let db = loadDb();
 
-if (!(db.products || []).length && !(db.categories || []).length) {
-  const c = seedData.catalog();
-  db.categories = c.categories;
-  db.labels = c.labels;
-  db.products = c.products;
-  db.promotions = c.promotions;
-  db.coupons = c.coupons;
-  db.settings.payCash = true;
-  db.settings.payVisa = true;
-  db.settings.payMada = true;
-  db.settings.payNetwork = true;
-  console.log('Seed loaded: ' + db.products.length + ' products');
-}
+// Seed disabled - أي حاجة تتمسح مش هترجع تاني
 
 let saveTimer = null;
 function save() {
