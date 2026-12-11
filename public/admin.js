@@ -303,4 +303,3 @@ vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuH
     }
       });
 }
-window.addEventListener('scroll', function(){ if(tab !== 'products' || editing) return; if((window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 400)){ if(prodPage * PROD_PAGE_SIZE < prods.length){ prodPage++; drawProducts(); } } });
