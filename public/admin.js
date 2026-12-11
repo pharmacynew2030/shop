@@ -219,6 +219,7 @@ document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act],[data-tab]'); if (!el) return;
   if (el.hasAttribute('data-tab')) { tab = el.getAttribute('data-tab'); editing = null; draw(); return; }
   var act = el.getAttribute('data-act'), coll = el.getAttribute('data-coll'), id = el.getAttribute('data-id');
+  if (act === 'loadMoreProds') { prodPage++; drawProducts(); return; }
   if (act === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('adm-lang', lang); draw(); return; }
   if (act === 'out') { token = ''; sessionStorage.removeItem('adm-token'); draw(); return; }
   if (act === 'login') { fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) }).then(function (r) { return r.json().then(function (j) { if (r.ok) { token = j.token; sessionStorage.setItem('adm-token', token); draw(); } else $('#lerr').textContent = t('wrong'); }); }); return; }
@@ -300,5 +301,6 @@ vapidKey: 'BJ4du-hPsv9GsvzOdU52j66bNwWsECAqN3Tr4dIzFQaGsGj9k9dCosjPpMqNSiiEPnLuH
       console.error(e);
       notifStatus.textContent = 'حصل خطأ: ' + e.message;
     }
-  });
+      });
 }
+window.addEventListener('scroll', function(){ if(tab !== 'products' || editing) return; if((window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 400)){ if(prodPage * PROD_PAGE_SIZE < prods.length){ prodPage++; drawProducts(); } } });
