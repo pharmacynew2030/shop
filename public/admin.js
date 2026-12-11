@@ -45,6 +45,7 @@ var TX = { en: { login: 'Admin sign in', pw: 'Password', signin: 'Sign in', wron
   bankHelp: 'يقوم مزوّد الدفع (مثل Moyasar) بتحصيل مدفوعات فيزا ومدى وتحويلها إلى حسابك البنكي. سجّل نفس رقم الآيبان في حسابك لدى المزوّد. يحتفظ التطبيق بنسخة للرجوع إليها ولا يعرضها للعملاء أبدًا.',
   resetCat: 'إعادة تحميل كتالوج الصيدلية التجريبي', resetWarn: 'سيستبدل هذا جميع المنتجات والتصنيفات والملصقات والعروض والكوبونات بالكتالوج التجريبي. تبقى الطلبات. هل تريد المتابعة؟', offlineMsg: 'لا يوجد اتصال بالإنترنت. لا يمكنك حفظ التغييرات إلا عند الاتصال.',adminPw: 'كلمة مرور المدير', deliveryT: 'نطاق التوصيل', storeLoc: 'مكان الصيدلية', radius: 'نطاق التوصيل (بالكيلو)', pickOnMap: 'اختر من الخريطة', useGPS: 'استخدم موقعي الحالي', zoneHelp: 'اختار مكان الصيدلية من الخريطة واكتب النطاق. العميل اللي بره النطاق هيشوف: لا يوجد توصيل لهذه المنطقة.', noDelivery: 'لا يوجد توصيل لهذه المنطقة'} };
 var lang = localStorage.getItem('adm-lang') || 'en', token = sessionStorage.getItem('adm-token') || '', tab = 'orders', cats = [], prods = [], labs = [], editing = null;
+  var prodPage = 1, PROD_PAGE_SIZE = 20;
 var $ = function (s) { return document.querySelector(s); };
 function t(k) { return (TX[lang] || TX.en)[k] || TX.en[k] || k; }
 function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
