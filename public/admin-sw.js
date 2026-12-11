@@ -1,5 +1,5 @@
 /* Admin app service worker: the admin app opens quickly and shows a message when there is no internet. Data is never cached. */
-var V = 'admin-v2', SHELL = ['/admin', '/admin.js', '/app.css', '/qrLib.js', '/icons/admin-192.png'];
+var V = 'admin-v3', SHELL = ['/admin', '/admin.js', '/app.css', '/qrlib.js', '/icons/admin-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
