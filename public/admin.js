@@ -232,6 +232,7 @@ document.addEventListener('click', function (ev) {
   if (act === 'edit') { editing = { coll: coll, item: (src || []).filter(function (x) { return (x.id || x.code) === id; })[0] }; draw(); return; }
   if (act === 'del') { if (confirm(t('confirmDel'))) api('DELETE', coll + '/' + encodeURIComponent(id)).then(function () { draw(); }); return; }
 });
+ if (act === 'deleteAll') { if (!confirm(t('confirmDeleteAll'))) return; if (!confirm(t('confirmDeleteAll2'))) return; var list = prods.slice(); var i = 0; function nextDel(){ if(i >= list.length){ toast(t('deletedAll')); draw(); return; } var pid = list[i++].id; api('DELETE', 'products/' + encodeURIComponent(pid)).then(function(){ nextDel(); }); } if(list.length === 0){ toast(t('deletedAll')); draw(); } else { nextDel(); } return; } 
 document.addEventListener('change', function (ev) {
   var el = ev.target;
  if (el.id === 'iconf' && el.files && el.files[0]) { var fl = el.files[0], rd = new FileReader(); rd.onload = function () { var img = new Image(); img.onload = function () { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 512, 512); var s = Math.min(512 / img.width, 512 / img.height), w = img.width * s, h = img.height * s; cx.drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h); api('POST', 'icon', { data: cv.toDataURL('image/png') }).then(function (r) { toast(r.ok ? t('saved') : t('iconBad')); if (r.ok) draw(); }); }; img.src = rd.result; }; rd.readAsDataURL(fl); return; }
