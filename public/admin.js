@@ -101,6 +101,7 @@ function drawProducts() {
   }
   shell('<div class="row" style="margin-bottom:10px"><div class="sp"></div><button data-act="deleteAll" data-coll="products" style="background:#dc2626;color:#fff;margin-left:8px">🗑️ ' + t('deleteAll') + '</button><button data-act="new" data-coll="products">+ ' + t('add') + '</button></div><div style="overflow-x:auto"><table class="t"><tr><th></th><th>' + t('name') + '</th><th>' + t('price') + '</th><th>' + t('stock') + '</th><th></th></tr>' +
     prods.slice(0, prodPage * PROD_PAGE_SIZE).map(function (p) { return '<tr><td>' + e(p.icon) + '</td><td>' + e(bl(p.name)) + (p.active === false ? ' <span class="mu">(off)</span>' : '') + '</td><td>' + p.price.toFixed(2) + '</td><td' + (p.stock <= 5 ? ' class="bad"' : '') + '>' + p.stock + '</td><td><button class="sm line" data-act="edit" data-coll="products" data-id="' + e(p.id) + '">' + t('edit') + '</button> <button class="sm line" data-act="del" data-coll="products" data-id="' + e(p.id) + '">' + t('del') + '</button></td></tr>'; }).join('') + '</table></div>');
+  window.onscroll = function(){ if(tab !== 'products' || editing) return; if((window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 600)){ if(prodPage * PROD_PAGE_SIZE < prods.length){ prodPage++; drawProducts(); } } };
 }
 /* ---- offers ---- */
 var promos = [];
