@@ -1,6 +1,9 @@
 {
-  "appId": "com.yourcompany.store",
-  "appName": "Store",
+  "appId": "com.mycompany.shop",
+  "appName": "Aseel Pharma",
   "webDir": "public",
-  "server": { "url": "https://YOUR-SHOP-ADDRESS.example.com", "cleartext": false }
+  "server": {
+    "url": "https://shop-1-z99g.onrender.com/",
+    "cleartext": false
+  }
 }
